@@ -9,7 +9,9 @@ comment.
 
 from __future__ import annotations
 
-from typing import Any
+import smtplib
+from email.message import EmailMessage
+from typing import Any, ClassVar
 
 import httpx
 import pytest
@@ -17,10 +19,12 @@ from pydantic import SecretStr
 
 from ghostcal.application.ports.email import Attachment
 from ghostcal.config import Settings
+from ghostcal.infrastructure.email import sender as sender_module
 from ghostcal.infrastructure.email.sender import (
     BrevoEmailSender,
     LogEmailSender,
     ResendEmailSender,
+    SmtpEmailSender,
     build_email_sender,
 )
 
@@ -30,6 +34,11 @@ def _settings(**overrides: Any) -> Settings:
         "brevo_api_key": None,
         "resend_api_key": None,
         "email_from": "GhostCal <noreply@stackops.ch>",
+        "smtp_host": "",
+        "smtp_port": 587,
+        "smtp_security": "starttls",
+        "smtp_username": "",
+        "smtp_password": None,
     }
     champs.update(overrides)
     # `model_construct` skips validation on purpose: this module is about which provider
@@ -135,3 +144,179 @@ async def test_brevo_raises_on_a_provider_error(monkeypatch: pytest.MonkeyPatch)
         await BrevoEmailSender("k", "noreply@stackops.ch").send(
             to="invitee@example.org", subject="s", html="<p>h</p>"
         )
+
+
+# --- SMTP relay (ADR 0016) ------------------------------------------------------------------
+
+
+_RELAY = {
+    "smtp_host": "smtp-relay.brevo.com",
+    "smtp_username": "relay-login@smtp-brevo.com",
+    "smtp_password": SecretStr("smtp-key"),
+}
+
+
+def test_smtp_is_used_when_it_is_the_only_provider() -> None:
+    assert isinstance(build_email_sender(_settings(**_RELAY)), SmtpEmailSender)
+
+
+def test_an_empty_smtp_host_means_no_smtp() -> None:
+    """A deployment template renders an absent value as an empty string."""
+    assert isinstance(build_email_sender(_settings(smtp_host="  ")), LogEmailSender)
+
+
+def test_api_keys_win_over_smtp() -> None:
+    sender = build_email_sender(_settings(brevo_api_key=SecretStr("xkeysib_x"), **_RELAY))
+    assert isinstance(sender, BrevoEmailSender)
+    sender = build_email_sender(_settings(resend_api_key=SecretStr("re_x"), **_RELAY))
+    assert isinstance(sender, ResendEmailSender)
+
+
+def test_empty_api_keys_do_not_shadow_the_relay() -> None:
+    """`compose.yaml` passes an unset key as an empty string; it is no key at all."""
+    settings = Settings(
+        brevo_api_key="",  # type: ignore[arg-type]
+        resend_api_key="  ",  # type: ignore[arg-type]
+        smtp_host="smtp-relay.brevo.com",
+        smtp_username="relay-login",
+        smtp_password="smtp-key",  # type: ignore[arg-type]
+    )
+    assert settings.brevo_api_key is None
+    assert settings.resend_api_key is None
+    assert isinstance(build_email_sender(settings), SmtpEmailSender)
+
+
+def test_smtp_login_without_password_is_refused_at_startup() -> None:
+    with pytest.raises(ValueError, match="go together"):
+        Settings(smtp_host="smtp-relay.brevo.com", smtp_username="relay-login")
+    with pytest.raises(ValueError, match="go together"):
+        Settings(smtp_host="smtp-relay.brevo.com", smtp_password=SecretStr("k"))
+
+
+class _FakeSmtp:
+    """Records the SMTP conversation instead of having it."""
+
+    instances: ClassVar[list[_FakeSmtp]] = []
+
+    def __init__(self, host: str, port: int, **kwargs: object) -> None:
+        self.host, self.port, self.kwargs = host, port, kwargs
+        self.calls: list[str] = []
+        self.sent: list[EmailMessage] = []
+        self.offers_starttls = True
+        _FakeSmtp.instances.append(self)
+
+    def __enter__(self) -> _FakeSmtp:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.calls.append("quit")
+
+    def ehlo(self) -> None:
+        self.calls.append("ehlo")
+
+    def has_extn(self, name: str) -> bool:
+        return name == "starttls" and self.offers_starttls
+
+    def starttls(self, **kwargs: object) -> None:
+        self.calls.append("starttls")
+
+    def login(self, user: str, password: str) -> None:
+        self.calls.append(f"login:{user}:{password}")
+
+    def send_message(self, message: EmailMessage) -> None:
+        self.calls.append("send")
+        self.sent.append(message)
+
+
+@pytest.fixture
+def fake_smtp(monkeypatch: pytest.MonkeyPatch) -> type[_FakeSmtp]:
+    _FakeSmtp.instances = []
+    monkeypatch.setattr(sender_module.smtplib, "SMTP", _FakeSmtp)
+    monkeypatch.setattr(sender_module.smtplib, "SMTP_SSL", _FakeSmtp)
+    return _FakeSmtp
+
+
+def _smtp(**overrides: Any) -> SmtpEmailSender:
+    fields: dict[str, Any] = {
+        "host": "smtp-relay.brevo.com",
+        "port": 587,
+        "security": "starttls",
+        "username": "relay-login@smtp-brevo.com",
+        "password": "smtp-key",
+        "sender": "GhostCal <noreply@stackops.fr>",
+    }
+    fields.update(overrides)
+    return SmtpEmailSender(**fields)
+
+
+async def test_smtp_encrypts_before_it_authenticates(fake_smtp: type[_FakeSmtp]) -> None:
+    """The password is the next thing said after EHLO: it must not be said in clear."""
+    await _smtp().send(to="invitee@example.org", subject="Confirmation", html="<p>ok</p>")
+
+    (conn,) = fake_smtp.instances
+    assert (conn.host, conn.port) == ("smtp-relay.brevo.com", 587)
+    assert conn.calls == [
+        "ehlo",
+        "starttls",
+        "ehlo",
+        "login:relay-login@smtp-brevo.com:smtp-key",
+        "send",
+        "quit",
+    ]
+
+
+async def test_smtp_refuses_a_relay_without_starttls(
+    fake_smtp: type[_FakeSmtp], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = _FakeSmtp.__init__
+
+    def without_tls(self: _FakeSmtp, host: str, port: int, **kwargs: object) -> None:
+        original(self, host, port, **kwargs)
+        self.offers_starttls = False
+
+    monkeypatch.setattr(_FakeSmtp, "__init__", without_tls)
+    with pytest.raises(smtplib.SMTPNotSupportedError):
+        await _smtp().send(to="invitee@example.org", subject="s", html="<p>h</p>")
+    (conn,) = fake_smtp.instances
+    assert not any(c.startswith("login") for c in conn.calls)
+    assert "send" not in conn.calls
+
+
+async def test_smtp_implicit_tls_skips_starttls(fake_smtp: type[_FakeSmtp]) -> None:
+    await _smtp(port=465, security="tls").send(to="a@example.org", subject="s", html="<p>h</p>")
+    (conn,) = fake_smtp.instances
+    assert "starttls" not in conn.calls
+    assert conn.calls[0].startswith("login")
+    assert "context" in conn.kwargs
+
+
+async def test_smtp_message_carries_sender_html_and_attachment(
+    fake_smtp: type[_FakeSmtp],
+) -> None:
+    await _smtp().send(
+        to="invitee@example.org",
+        subject="Confirmation",
+        html="<p>ok</p>",
+        attachments=[
+            Attachment(
+                filename="invite.ics", content=b"BEGIN:VCALENDAR", content_type="text/calendar"
+            )
+        ],
+    )
+    (message,) = fake_smtp.instances[0].sent
+    assert message["From"] == "GhostCal <noreply@stackops.fr>"
+    assert message["To"] == "invitee@example.org"
+    assert message["Subject"] == "Confirmation"
+    assert message["Message-ID"].endswith("@stackops.fr>")
+    body = message.get_body(preferencelist=("html",))
+    assert body is not None
+    assert "<p>ok</p>" in body.get_content()
+    (attachment,) = list(message.iter_attachments())
+    assert attachment.get_filename() == "invite.ics"
+    assert attachment.get_content_type() == "text/calendar"
+    assert attachment.get_payload(decode=True) == b"BEGIN:VCALENDAR"
+
+
+async def test_smtp_without_credentials_does_not_log_in(fake_smtp: type[_FakeSmtp]) -> None:
+    await _smtp(username="", password="").send(to="a@example.org", subject="s", html="<p>h</p>")
+    assert not any(c.startswith("login") for c in fake_smtp.instances[0].calls)

@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import tomllib
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
-from ghostcal import __version__
 from ghostcal.presentation.api import app
 
 
 def test_health_ok() -> None:
+    """`/health` reports the version of `pyproject.toml`, the one the release tag is checked
+    against. Compared with the file and not with `ghostcal.__version__`: the module said 0.1.0
+    in the v0.2.1 image, and a test that compares the module with itself could not see it."""
+    pyproject = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
     client = TestClient(app)
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__}
+    assert response.json() == {"status": "ok", "version": pyproject["project"]["version"]}
 
 
 def test_scheduling_routes_are_mounted() -> None:

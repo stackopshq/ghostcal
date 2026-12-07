@@ -322,7 +322,7 @@ podman-compose up -d --build
 # `alembic upgrade head`; then app (:8000), worker and beat start.
 ```
 
-To send real emails, set `GHOSTCAL_BREVO_API_KEY` or `GHOSTCAL_RESEND_API_KEY` (otherwise emails are logged, not sent). Brevo is used when both are present.
+To send real emails, set `GHOSTCAL_BREVO_API_KEY`, `GHOSTCAL_RESEND_API_KEY` or an SMTP relay (`GHOSTCAL_SMTP_HOST` and the other `GHOSTCAL_SMTP_*` of `.env.example`); otherwise emails are logged, not sent, and nobody can verify their address. Tried in that order ([ADR-0016](docs/adr/0016-smtp-relay-and-invitations-do-not-verify-email.md)).
 
 **Administering your instance.** Create your own account in the web app first. Then put its
 address in `GHOSTCAL_ADMIN_EMAILS` in `.env` and run `podman-compose up -d` again: environment

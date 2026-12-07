@@ -12,7 +12,7 @@ from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlparse
 
-from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -220,6 +220,16 @@ class Settings(BaseSettings):
     resend_api_key: SecretStr | None = None
     email_from: str = "GhostCal <onboarding@resend.dev>"
 
+    # An SMTP relay, tried after both API keys (ADR 0016). For hosted instances: an SMTP key can
+    # only send mail, where a Brevo API key also reads and edits the whole account, and the key
+    # sits on every customer machine. Empty host: no SMTP. The connection is always encrypted:
+    # `starttls` (port 587) or `tls` (implicit TLS, port 465); credentials never travel in clear.
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "tls"] = "starttls"
+    smtp_username: str = ""
+    smtp_password: SecretStr | None = None
+
     # Instance administrators: addresses separated by commas or spaces, compared case-insensitively.
     # Empty, nobody administers the instance and the administration view does not exist. Read at
     # startup, like every setting here: after editing `.env`, `podman compose up -d` again (a
@@ -281,6 +291,38 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"bootstrap_token: {len(secret)} characters, at least 32 required "
                 "(generate one with `openssl rand -base64 48`), or leave it empty"
+            )
+        return self
+
+    @field_validator("brevo_api_key", "resend_api_key", "smtp_password", mode="before")
+    @classmethod
+    def _empty_key_is_no_key(cls, value: object) -> object:
+        # `compose.yaml` renders an unset key as `${GHOSTCAL_RESEND_API_KEY:-}`, an empty string.
+        # Taken as a key, it picked Resend with no credentials and shadowed the providers after it
+        # (the SMTP relay among them): every send then failed with a 401.
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def smtp_enabled(self) -> bool:
+        return bool(self.smtp_host.strip())
+
+    @model_validator(mode="after")
+    def _smtp_credentials_go_together(self) -> Settings:
+        # A login without its password, or the reverse, is a half-pasted configuration. Sending
+        # unauthenticated instead would be refused by the relay at the first message, long after
+        # startup, in a worker log nobody reads. The message never repeats the password.
+        if not self.smtp_enabled:
+            return self
+        has_user = bool(self.smtp_username.strip())
+        has_password = (
+            self.smtp_password is not None and self.smtp_password.get_secret_value() != ""
+        )
+        if has_user != has_password:
+            raise ValueError(
+                "smtp_username and smtp_password go together: set both, or neither for a "
+                "relay that needs no authentication"
             )
         return self
 

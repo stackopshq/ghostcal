@@ -1,6 +1,6 @@
 # 0012 — Brevo as a transactional email provider, alongside Resend
 
-*Status: accepted — 2026-08-25*
+*Status: accepted — 2026-08-25. Amended by [ADR-0016](0016-smtp-relay-and-invitations-do-not-verify-email.md): an SMTP relay is now a third provider.*
 
 ## Context
 
