@@ -1,6 +1,6 @@
 [project]
 name = "ghostcal"
-version = "0.2.0"
+version = "0.2.1"
 description = "GhostCal — fast, correct scheduling. Calendly/Cal.com alternative."
 readme = "README.md"
 license = "Elastic-2.0"

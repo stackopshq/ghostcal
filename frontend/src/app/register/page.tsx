@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AuthCard, { Champ, inputClass, lienDePied, primaryButtonClass } from "@/components/AuthCard";
 import { ApiError } from "@/lib/api";
 import { getRegistrationOpen, register } from "@/lib/auth";
-import { takeBootstrapToken } from "@/lib/bootstrap";
+import { claimHeldBootstrapToken, takeBootstrapToken } from "@/lib/bootstrap";
 import { useT } from "@/lib/i18n";
 import { MIN_PASSWORD_LENGTH } from "@/lib/passwords";
 import {
@@ -30,12 +30,21 @@ export default function RegisterPage() {
   // First account of an instance set up for someone else: the link carries a one-time token.
   // The instance reports itself closed until that account exists, so with a token the form is
   // shown anyway, and the server decides.
+  // The token comes from this page's address (`#bootstrap=`, or `?bootstrap=` from older links),
+  // or from the home page, which read `/#bootstrap=` and kept it in memory (lib/bootstrap.ts).
+  // The ref keeps it across a second run of this effect (React's strict mode in development),
+  // once the address no longer carries it.
   const [bootstrapToken, setBootstrapToken] = useState<string | null>(null);
+  const bootstrapRef = useRef<string | null>(null);
   useEffect(() => {
-    const { token, cleaned } = takeBootstrapToken(window.location.href);
-    if (token) {
+    const { token: fromAddress, cleaned } = takeBootstrapToken(window.location.href);
+    const { pathname, search, hash } = window.location;
+    if (cleaned !== pathname + search + hash) {
       window.history.replaceState(window.history.state, "", cleaned);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+    }
+    const token = fromAddress ?? claimHeldBootstrapToken() ?? bootstrapRef.current;
+    if (token) {
+      bootstrapRef.current = token;
       setBootstrapToken(token);
       return;
     }
