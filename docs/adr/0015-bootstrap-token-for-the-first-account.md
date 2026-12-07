@@ -26,7 +26,8 @@ the host the key to content it must never be able to read.
 ## Decision
 
 `GHOSTCAL_BOOTSTRAP_TOKEN`, a one-time token the host generates per instance and sends the
-customer inside a link, `https://<instance>/register?bootstrap=<token>`.
+customer inside a link, `https://<instance>/#bootstrap=<token>` (since v0.2.1; see "The token
+travels in the fragment" below).
 
 - **Empty or absent: nothing changes.** Every existing instance keeps its behaviour.
 - **Shorter than 32 characters: the server refuses to start.** A guessable token reads as
@@ -44,6 +45,26 @@ customer inside a link, `https://<instance>/register?bootstrap=<token>`.
   tell the owner what to do. Neither repeats what was sent.
 - The web app reads the token from the link and removes it from the address bar at once (history,
   bookmarks, screenshots, `Referer`); it then lives in the page's memory only.
+
+### The token travels in the fragment (v0.2.1)
+
+v0.2.0 sent the owner `https://<instance>/register?bootstrap=<token>`. A query parameter is part of
+the request: it reaches the server and is written to the reverse proxy's access log (Caddy logs the
+full URI), and to any proxy on the way, before the web app has had a chance to remove it.
+
+Since v0.2.1 the link is `https://<instance>/#bootstrap=<token>`, as in GhostPass. A browser never
+sends the fragment to the server, so the token appears in no access log. The web app reads it on `/`
+and on `/register`:
+
+- on `/`, it removes the token from the address, keeps it in the page's memory and moves to
+  `/register` (a client-side navigation, so the memory survives it); without a token, `/` still
+  leads to `/login`. That redirect now happens in the browser, because the server cannot see the
+  fragment;
+- on `/register`, it reads `#bootstrap=` first, then `?bootstrap=`, and removes whichever it found.
+
+`?bootstrap=` keeps working, for links already sent, but it is the form to avoid. A token that has
+already been written to an access log should be treated as exposed: replace it before the owner
+uses the link, if the instance still has no account.
 
 ### Counting accounts under FORCE RLS
 

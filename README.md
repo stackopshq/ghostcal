@@ -336,9 +336,10 @@ message for a closed sign-up or a suspended account; the web app does.
 
 **Deploying an instance for someone else.** Set `GHOSTCAL_BOOTSTRAP_TOKEN` to a random value of
 at least 32 characters (`openssl rand -base64 48`) and `GHOSTCAL_ADMIN_EMAILS` to the owner's
-address, then send the owner `https://<instance>/register?bootstrap=<token>`. Until the instance
-has an account, nobody can create one without that token, and only with an administrator address;
-SSO cannot create it either. Once the first account exists the token is ignored, and sign-up is
+address, then send the owner `https://<instance>/#bootstrap=<token>`. The token is in the fragment,
+which the browser never sends, so it stays out of access logs (`/register?bootstrap=<token>` from
+v0.2.0 still works, but reaches the server's log). Until the instance has an account, nobody can
+create one without that token, and only with an administrator address; SSO cannot create it either. Once the first account exists the token is ignored, and sign-up is
 closed by default: the owner opens it from the view if they want to. Without the variable, nothing
 changes. See [ADR-0015](docs/adr/0015-bootstrap-token-for-the-first-account.md).
 
