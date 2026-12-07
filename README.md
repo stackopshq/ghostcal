@@ -25,7 +25,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stackopshq/ghostcal/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/stackopshq/ghostcal/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white&color=00F0FF"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.14-00F0FF?style=flat-square&logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-async-00F0FF?style=flat-square&logo=fastapi&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-RLS-00F0FF?style=flat-square&logo=postgresql&logoColor=white">
@@ -61,7 +60,7 @@ product allows and encrypt the rest at rest. Three honest tiers:
 **answers to your custom questions** (phone, address, "what's this about", case numbers, medical
 context…) and a free-text **notes / agenda** field are sealed in the browser
 (X25519 ECDH → HKDF-SHA256 → XChaCha20-Poly1305, by the suite's
-[`ghost-crypto`](https://github.com/stackopshq/ghostsuite) core — Rust, compiled to WebAssembly in the
+[`ghost-crypto`](https://ghostsuite.cloud) core — Rust, compiled to WebAssembly in the
 browser and native in the apps) to your organization's public key. The server stores one opaque blob
 and **cannot decrypt it** — only you can, in your browser or the app. Envelopes written before the
 move to the shared core (AES-256-GCM) are still read, never written.

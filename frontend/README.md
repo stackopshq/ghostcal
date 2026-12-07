@@ -1,36 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GhostCal — web client
 
-## Getting Started
-
-First, run the development server:
+The GhostCal web app: Next.js 16 and React. Invitee names, answers and notes are sealed and opened
+here, in the browser, by the suite's crypto core compiled to WebAssembly, so the API at the
+repository root cannot read them (see the three privacy tiers in the root README).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install && npm run dev      # development server
+npm run lint && npm test && npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fonts are self-hosted from `public/fonts/` and declared in `src/app/fonts.css` (Hanken Grotesk,
+JetBrains Mono); `next/font` is not used, so nothing is fetched at build time or page load.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-Fonts are self-hosted from `public/fonts/` and declared in `src/app/fonts.css`: Hanken Grotesk for the UI, JetBrains Mono for code, both from the Ghost suite charter. `next/font` is not used — nothing is fetched at build time, nothing is fetched at page load.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Setup, configuration and architecture: see the [root README](../README.md).
