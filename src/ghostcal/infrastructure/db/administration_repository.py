@@ -18,13 +18,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, exists, select, update
+from sqlalchemy import Select, exists, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ghostcal.application.administration import AccountSummary, AdministrationRepository
 from ghostcal.infrastructure.db import models
-from ghostcal.infrastructure.db.session import bind_instance_admin
+from ghostcal.infrastructure.db.session import bind_instance_admin, unbind_instance_admin
+
+# Key of the advisory lock that serialises first-account creation. Named like the other locks of
+# the schema (`hashtextextended` of a readable key), so it shows up legibly in `pg_locks`.
+_BOOTSTRAP_LOCK = "ghostcal:bootstrap"
 
 
 def _summary_query() -> Select[tuple[Any, ...]]:
@@ -87,6 +91,27 @@ class SqlAdministrationRepository(AdministrationRepository):
         await bind_instance_admin(self._session)
         await self._session.execute(
             update(models.User).where(models.User.id == user_id).values(suspended_at=suspended_at)
+        )
+
+    async def has_accounts(self) -> bool:
+        # Under FORCE RLS the application role sees no `users` row it is not bound to: a plain
+        # count answers "empty" on every instance, and bootstrap would never end. The
+        # instance-admin policies open the rows for this one statement, and they are closed again
+        # before returning, so the rest of the sign-up transaction does not run with every account
+        # visible. No `finally`: if the statement fails, the transaction is aborted and the GUC,
+        # transaction-local, goes with it.
+        await bind_instance_admin(self._session)
+        found = (
+            await self._session.execute(
+                select(exists().where(models.User.id != models.TOMBSTONE_USER_ID))
+            )
+        ).scalar_one()
+        await unbind_instance_admin(self._session)
+        return bool(found)
+
+    async def lock_bootstrap(self) -> None:
+        await self._session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": _BOOTSTRAP_LOCK}
         )
 
     async def get_setting(self, key: str) -> str | None:

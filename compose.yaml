@@ -18,6 +18,8 @@ x-ghostcal-env: &ghostcal-env
   # decided from the view, open until someone closes it).
   GHOSTCAL_ADMIN_EMAILS: ${GHOSTCAL_ADMIN_EMAILS:-}
   GHOSTCAL_REGISTRATION: ${GHOSTCAL_REGISTRATION:-}
+  # First account of an instance deployed for someone else: see .env.example.
+  GHOSTCAL_BOOTSTRAP_TOKEN: ${GHOSTCAL_BOOTSTRAP_TOKEN:-}
 
 services:
   postgres:

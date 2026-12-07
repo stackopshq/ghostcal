@@ -141,6 +141,16 @@ async def bind_instance_admin(session: AsyncSession) -> None:
     await session.execute(text("SELECT set_config('app.instance_admin', 'on', true)"))
 
 
+async def unbind_instance_admin(session: AsyncSession) -> None:
+    """Close what `bind_instance_admin` opened, before the transaction ends.
+
+    For the one caller that opens it without an administrator behind it: the sign-up path asks
+    whether *any* account exists, which only the instance-admin policies can answer under FORCE
+    RLS. It must not keep every account visible and updatable for the rest of that transaction.
+    """
+    await session.execute(text("SELECT set_config('app.instance_admin', '', true)"))
+
+
 async def bind_user(session: AsyncSession, user_id: uuid.UUID) -> None:
     """Declare which authenticated user this transaction acts for.
 

@@ -58,6 +58,7 @@ def _service(session: AsyncSession) -> AdministrationService:
         _clock,
         admin_emails=_settings.instance_admin_emails,
         registration_fixed=_settings.registration_fixed,
+        bootstrap_token=_settings.bootstrap_secret,
     )
 
 

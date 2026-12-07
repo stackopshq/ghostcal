@@ -334,6 +334,14 @@ pin sign-up in your deployment files instead, set `GHOSTCAL_REGISTRATION=open` o
 view then shows the state without a button. The iOS and Android apps do not yet show a specific
 message for a closed sign-up or a suspended account; the web app does.
 
+**Deploying an instance for someone else.** Set `GHOSTCAL_BOOTSTRAP_TOKEN` to a random value of
+at least 32 characters (`openssl rand -base64 48`) and `GHOSTCAL_ADMIN_EMAILS` to the owner's
+address, then send the owner `https://<instance>/register?bootstrap=<token>`. Until the instance
+has an account, nobody can create one without that token, and only with an administrator address;
+SSO cannot create it either. Once the first account exists the token is ignored, and sign-up is
+closed by default: the owner opens it from the view if they want to. Without the variable, nothing
+changes. See [ADR-0015](docs/adr/0015-bootstrap-token-for-the-first-account.md).
+
 > **Key management note.** `GHOSTCAL_TOKEN_ENCRYPTION_KEY` decrypts the at-rest (Tier 2) data; keep
 > it stable and backed up. The zero-knowledge (Tier 1) keys are derived in the browser — the server
 > never has them, so rotating the app key never exposes invitee answers.

@@ -76,6 +76,19 @@ class RegistrationClosed(AuthError):
     """Sign-up is closed on this instance, by the environment or from the administration view."""
 
 
+class BootstrapRequired(AuthError):
+    """The instance has no account yet and ``GHOSTCAL_BOOTSTRAP_TOKEN`` is set: the first account
+    needs that token, and this request carried none or a wrong one."""
+
+
+class BootstrapEmailRefused(AuthError):
+    """Right bootstrap token, but the address is not in ``GHOSTCAL_ADMIN_EMAILS``.
+
+    The first account is the one that will administer the instance. When the deployment names
+    who that is, a token passed on to someone else must not hand it to them instead.
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class AuthUserRecord:
     id: uuid.UUID
@@ -274,6 +287,15 @@ class RegistrationGate:
     async def is_open(self) -> bool:
         raise NotImplementedError
 
+    async def admit(self, *, email: str, bootstrap_token: str | None) -> None:
+        """Raise if a password sign-up for ``email`` may not create an account now.
+
+        The default is the open/closed switch alone. The stored gate adds the bootstrap token; a
+        gate without one never needs it.
+        """
+        if not await self.is_open():
+            raise RegistrationClosed("registration closed")
+
 
 def _hash_token(plain: str) -> str:
     return hashlib.sha256(plain.encode()).hexdigest()
@@ -338,12 +360,13 @@ class AuthService:
         password: str,
         zk_keys: ZkKeyMaterial,
         registration: RegistrationGate | None = None,
+        bootstrap_token: str | None = None,
     ) -> uuid.UUID:
+        email = email.strip().lower()
         # First, before the password policy and its HIBP call: a closed instance answers the
         # same for every request, and spends nothing on it.
-        if registration is not None and not await registration.is_open():
-            raise RegistrationClosed("registration closed")
-        email = email.strip().lower()
+        if registration is not None:
+            await registration.admit(email=email, bootstrap_token=bootstrap_token)
         await enforce_password_policy(password, self._breach_checker)
         password_hash = self._hasher.hash(password)
         user_id = await self._repo.provision_account(
