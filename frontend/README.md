@@ -1,8 +1,8 @@
 # GhostCal — web client
 
 The GhostCal web app: Next.js 16 and React. Invitee names, answers and notes are sealed and opened
-here, in the browser, by the suite's crypto core compiled to WebAssembly; the API at the repository
-root only stores ciphertext and times.
+here, in the browser, by the suite's crypto core compiled to WebAssembly, so the API at the
+repository root cannot read them (see the three privacy tiers in the root README).
 
 ```bash
 npm install && npm run dev      # development server
