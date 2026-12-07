@@ -28,7 +28,12 @@ import httpx
 import pytest
 from fastapi import HTTPException
 
-from ghostcal.application.auth import AuthUserRecord, EmailAlreadyRegistered, ZkKeyMaterial
+from ghostcal.application.auth import (
+    AuthUserRecord,
+    EmailAlreadyRegistered,
+    RegistrationGate,
+    ZkKeyMaterial,
+)
 from ghostcal.application.passwords import NoBreachCheck
 from ghostcal.application.ports.email import Attachment
 from ghostcal.infrastructure import tasks
@@ -150,7 +155,7 @@ def wired(monkeypatch: pytest.MonkeyPatch) -> ExplodingMailer:
     return mailer
 
 
-class _OpenRegistration:
+class _OpenRegistration(RegistrationGate):
     async def is_open(self) -> bool:
         return True
 

@@ -233,6 +233,17 @@ class Settings(BaseSettings):
     # starting.
     registration: str = ""
 
+    # One-time bootstrap token, for an instance deployed by someone other than its owner (a host
+    # provisioning it for a customer). While the instance has no account at all, creating one
+    # requires this token, whatever the sign-up setting says, and only for an address listed in
+    # `admin_emails` when that list is set. Once an account exists it is ignored. Its presence also
+    # turns the sign-up default to closed. Empty: none of this, behaviour unchanged.
+    #
+    # Without it, a freshly deployed instance belongs to whoever reaches it first: the host knows
+    # the address before the owner has clicked anything, and so can anyone watching certificate
+    # transparency logs, where every new hostname is published within seconds.
+    bootstrap_token: SecretStr | None = None
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
@@ -251,6 +262,27 @@ class Settings(BaseSettings):
         if value == "closed":
             return "closed"
         return None
+
+    @property
+    def bootstrap_secret(self) -> str | None:
+        """The bootstrap token, or None when unset or blank (how templates write "absent")."""
+        if self.bootstrap_token is None:
+            return None
+        value = self.bootstrap_token.get_secret_value().strip()
+        return value or None
+
+    @model_validator(mode="after")
+    def _reject_short_bootstrap_token(self) -> Settings:
+        # The token is the only thing standing between a fresh instance and whoever finds it
+        # first, so a guessable one is worse than none: it reads as protected while it is not.
+        # The message never repeats the value.
+        secret = self.bootstrap_secret
+        if secret is not None and len(secret) < 32:
+            raise ValueError(
+                f"bootstrap_token: {len(secret)} characters, at least 32 required "
+                "(generate one with `openssl rand -base64 48`), or leave it empty"
+            )
+        return self
 
     @model_validator(mode="after")
     def _reject_unknown_registration(self) -> Settings:

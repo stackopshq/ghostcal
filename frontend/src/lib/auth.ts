@@ -96,10 +96,15 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 // Sign-up generates the org keypair in the browser. The private key is wrapped under the password
 // and under a one-time recovery phrase (shown to the user); the server only ever receives the
 // public key and the wrapped blobs. Returns the recovery phrase so the page can display it once.
+//
+// `bootstrapToken`: only for the first account of an instance set up with
+// GHOSTCAL_BOOTSTRAP_TOKEN (see lib/bootstrap.ts). Left out of the body otherwise, so a sign-up
+// sends exactly what it sent before.
 export async function register(
   email: string,
   name: string,
   password: string,
+  bootstrapToken?: string | null,
 ): Promise<{ user_id: string; recovery_phrase: string }> {
   const recoveryPhrase = await generateRecoveryPhrase();
   const zk_keys: ZkKeyMaterial = await generateKeyMaterial(
@@ -111,6 +116,7 @@ export async function register(
     name,
     password,
     zk_keys,
+    ...(bootstrapToken ? { bootstrap_token: bootstrapToken } : {}),
   });
   return { user_id, recovery_phrase: recoveryPhrase };
 }

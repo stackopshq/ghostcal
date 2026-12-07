@@ -18,6 +18,8 @@ from ghostcal.application.auth import (
     AuthConfig,
     AuthenticatedUser,
     AuthService,
+    BootstrapEmailRefused,
+    BootstrapRequired,
     EmailAlreadyRegistered,
     EmailNotVerified,
     InvalidCredentials,
@@ -138,6 +140,8 @@ def _registration(session: object) -> StoredRegistrationGate:
     return StoredRegistrationGate(
         SqlAdministrationRepository(session),  # type: ignore[arg-type]
         _settings.registration_fixed,
+        bootstrap_token=_settings.bootstrap_secret,
+        admin_emails=_settings.instance_admin_emails,
     )
 
 
@@ -153,6 +157,29 @@ def _registration_closed() -> HTTPException:
     return HTTPException(
         status_code=403,
         detail={"detail": "registration is closed", "code": "registration_closed"},
+    )
+
+
+# Bootstrap refusals. Distinct codes, because the web app says different things: "use the link
+# you were sent" for the first, "sign up with the address this instance was set up for" for the
+# second. Neither repeats what was presented.
+def _bootstrap_required() -> HTTPException:
+    return HTTPException(
+        status_code=403,
+        detail={
+            "detail": "this instance has no account yet: the first one needs its bootstrap token",
+            "code": "bootstrap_required",
+        },
+    )
+
+
+def _bootstrap_email() -> HTTPException:
+    return HTTPException(
+        status_code=403,
+        detail={
+            "detail": "the first account must use an instance administrator address",
+            "code": "bootstrap_email",
+        },
     )
 
 
@@ -241,9 +268,14 @@ async def register(payload: RegisterIn) -> RegisteredOut:
                 password=payload.password,
                 zk_keys=zk_keys,
                 registration=_registration(session),
+                bootstrap_token=payload.bootstrap_token,
             )
         except RegistrationClosed as exc:
             raise _registration_closed() from exc
+        except BootstrapRequired as exc:
+            raise _bootstrap_required() from exc
+        except BootstrapEmailRefused as exc:
+            raise _bootstrap_email() from exc
         except PasswordRejected as exc:
             # 422, not 400: this is the request body failing a rule, same class as the Pydantic
             # length check that runs just before it. The message is written to be shown as-is.

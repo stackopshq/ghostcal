@@ -113,6 +113,10 @@ class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=200)
     zk_keys: ZkKeyMaterialIn
+    # Only read while the instance has no account and GHOSTCAL_BOOTSTRAP_TOKEN is set; ignored
+    # otherwise, so every existing client keeps working without sending it. Bounded so an
+    # oversized value fails validation rather than reaching the comparison.
+    bootstrap_token: str | None = Field(default=None, max_length=512)
 
 
 class ZkKeysOut(BaseModel):

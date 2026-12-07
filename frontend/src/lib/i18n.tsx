@@ -67,6 +67,13 @@ const en: Dict = {
   "login.errSsoClosed": "Sign-up is closed on this instance: no new account can be created through SSO.",
   "register.closedTitle": "Sign-up is closed",
   "register.closedSub": "This instance is not accepting new accounts. Ask its administrator for one.",
+  "register.bootstrapSub":
+    "This is the first account of this instance. Use the address it was set up for: this account will administer it.",
+  "register.errBootstrap":
+    "This setup link is not valid. Use the link from your email as it is, or ask whoever set up this instance for a new one.",
+  "register.errBootstrapEmail":
+    "The first account must use the administrator address this instance was set up for.",
+  "register.errBootstrapUsed": "This instance is already set up: its first account exists. Sign in instead.",
   "nav.admin": "Administration",
   "admin.title": "Administration",
   "admin.sub": "This instance: who can sign up, and the accounts it holds. Account details only; calendars stay encrypted and out of reach.",
@@ -826,6 +833,13 @@ const fr: Dict = {
   "login.errSsoClosed": "Les inscriptions sont fermées sur cette instance : aucun nouveau compte ne peut être créé par le SSO.",
   "register.closedTitle": "Les inscriptions sont fermées",
   "register.closedSub": "Cette instance n'accepte pas de nouveaux comptes. Demandez-en un à son administrateur.",
+  "register.bootstrapSub":
+    "C'est le premier compte de cette instance. Utilisez l'adresse prévue à sa mise en service : ce compte l'administrera.",
+  "register.errBootstrap":
+    "Ce lien de mise en service n'est pas valide. Utilisez tel quel le lien reçu par e-mail, ou demandez-en un nouveau à qui a installé cette instance.",
+  "register.errBootstrapEmail":
+    "Le premier compte doit utiliser l'adresse d'administrateur prévue pour cette instance.",
+  "register.errBootstrapUsed": "Cette instance est déjà mise en service : son premier compte existe. Connectez-vous.",
   "nav.admin": "Administration",
   "admin.title": "Administration",
   "admin.sub": "Cette instance : qui peut s'inscrire, et les comptes qu'elle héberge. Seulement les informations de compte ; les agendas restent chiffrés et hors de portée.",

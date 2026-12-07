@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import AuthCard, { Champ, inputClass, lienDePied, primaryButtonClass } from "@/components/AuthCard";
 import { ApiError } from "@/lib/api";
 import { getRegistrationOpen, register } from "@/lib/auth";
+import { takeBootstrapToken } from "@/lib/bootstrap";
 import { useT } from "@/lib/i18n";
 import { MIN_PASSWORD_LENGTH } from "@/lib/passwords";
 import {
@@ -26,7 +27,18 @@ export default function RegisterPage() {
   const [loginHref, setLoginHref] = useState("/login");
   // Closed instance: say so instead of offering a form the server will refuse.
   const [closed, setClosed] = useState(false);
+  // First account of an instance set up for someone else: the link carries a one-time token.
+  // The instance reports itself closed until that account exists, so with a token the form is
+  // shown anyway, and the server decides.
+  const [bootstrapToken, setBootstrapToken] = useState<string | null>(null);
   useEffect(() => {
+    const { token, cleaned } = takeBootstrapToken(window.location.href);
+    if (token) {
+      window.history.replaceState(window.history.state, "", cleaned);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBootstrapToken(token);
+      return;
+    }
     getRegistrationOpen().then((open) => setClosed(!open));
   }, []);
   useEffect(() => {
@@ -40,13 +52,27 @@ export default function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const { recovery_phrase } = await register(email, name, password);
+      const { recovery_phrase } = await register(email, name, password, bootstrapToken);
       setRecoveryPhrase(recovery_phrase);
       setDone(true);
     } catch (err) {
       if (err instanceof ApiError && err.code === "registration_closed") {
+        if (bootstrapToken) {
+          // With a setup link, "closed" means the first account already exists: the link has
+          // served. Say that, rather than "ask an administrator" to the would-be administrator.
+          setError(t("register.errBootstrapUsed"));
+          return;
+        }
         // Closed between loading the page and sending it.
         setClosed(true);
+        return;
+      }
+      if (err instanceof ApiError && err.code === "bootstrap_required") {
+        setError(t("register.errBootstrap"));
+        return;
+      }
+      if (err instanceof ApiError && err.code === "bootstrap_email") {
+        setError(t("register.errBootstrapEmail"));
         return;
       }
       setError(
@@ -116,6 +142,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title={t("register.title")}
+      subtitle={bootstrapToken ? t("register.bootstrapSub") : undefined}
       footer={
         <>
           {t("register.haveAccount")}{" "}
