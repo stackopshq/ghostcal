@@ -6,7 +6,7 @@ readme = "README.md"
 license = "Elastic-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [
-    { name = "Kevin Allioli", email = "kevin@stackops.ch" }
+    { name = "Kevin Allioli", email = "kevin@stackops.fr" }
 ]
 requires-python = ">=3.14"
 dependencies = [

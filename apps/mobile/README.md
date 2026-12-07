@@ -1,7 +1,7 @@
 # GhostCal apps
 
 The GhostCal client for **Android**, **iPhone and iPad**, and **macOS**: one Flutter code base, with
-the suite's [`ghost-crypto`](https://github.com/stackopshq/ghostsuite) core compiled natively
+the suite's [`ghost-crypto`](https://ghostsuite.cloud) core compiled natively
 through `flutter_rust_bridge` (`rust/`). Event, task and invitee content is sealed and opened on
 the device; the server only ever sees ciphertext and times. See the [main README](../../README.md)
 for what the server can and cannot read.
@@ -28,7 +28,7 @@ App id `ch.stackops.ghostcal` everywhere. Minimum: Android 7 (API 24), iOS 15, m
 
 Flutter 3.47 and a Rust toolchain (the crypto core builds with the app). The core's crate is
 expected at `../../../../suite/crates/ghost-crypto` relative to `rust/` — check out
-[ghostsuite](https://github.com/stackopshq/ghostsuite) next to this repository accordingly.
+the `ghostsuite` repository (on GitLab, not public) next to this repository accordingly.
 
 ```sh
 flutter pub get
