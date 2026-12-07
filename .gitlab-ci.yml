@@ -7,9 +7,10 @@
 # job's own network (FF_NETWORK_PER_BUILD), reached by name, no host port.
 #
 # main publishes ghcr.io/stackopshq/ghostcal:sha-<short> and :main, as before,
-# once Trivy finds no fixable HIGH/CRITICAL in either image (the frontend image
-# is built and scanned, not published). apollo-platform pins the sha tag, so
-# publishing deploys nothing. Credentials: GHCR_USERNAME / GHCR_TOKEN,
+# once Trivy finds no fixable HIGH/CRITICAL in either image. The frontend goes
+# into the same package under the same tags suffixed `-frontend` (see
+# frontend/Containerfile for why one package). apollo-platform pins the sha
+# tag, so publishing deploys nothing. Credentials: GHCR_USERNAME / GHCR_TOKEN,
 # protected group variables.
 #
 # Schedules are told apart by their description (the project allows no
@@ -266,10 +267,17 @@ images:
       fi
       trap 'buildah logout --all >/dev/null 2>&1 || true' EXIT
       printf '%s' "$GHCR_TOKEN" | buildah login -u "$GHCR_USERNAME" --password-stdin ghcr.io
+      # The frontend under the same tags, suffixed. The move to GitLab published the API image
+      # only: the last `-frontend` tag is sha-f9318a9 (2026-11-04) and `main-frontend` stayed
+      # there while the API moved on. A frontend matching a pinned API version did not exist,
+      # which is exactly the drift the one-package layout was meant to prevent.
       for tag in $tags; do
         buildah tag ghostcal:ci "$GHCR_IMAGE:$tag"
         buildah push "$GHCR_IMAGE:$tag"
         echo "published $GHCR_IMAGE:$tag"
+        buildah tag ghostcal-frontend:ci "$GHCR_IMAGE:$tag-frontend"
+        buildah push "$GHCR_IMAGE:$tag-frontend"
+        echo "published $GHCR_IMAGE:$tag-frontend"
       done
 
 # Creates the GitHub Release for every release tag, of either kind.
