@@ -13,6 +13,12 @@ x-ghostcal-env: &ghostcal-env
   GHOSTCAL_TOKEN_ENCRYPTION_KEY: ${GHOSTCAL_TOKEN_ENCRYPTION_KEY}
   GHOSTCAL_FRONTEND_BASE_URL: ${GHOSTCAL_FRONTEND_BASE_URL:-http://localhost:3001}
   GHOSTCAL_RESEND_API_KEY: ${GHOSTCAL_RESEND_API_KEY:-}
+  GHOSTCAL_BREVO_API_KEY: ${GHOSTCAL_BREVO_API_KEY:-}
+  GHOSTCAL_SMTP_HOST: ${GHOSTCAL_SMTP_HOST:-}
+  GHOSTCAL_SMTP_PORT: ${GHOSTCAL_SMTP_PORT:-587}
+  GHOSTCAL_SMTP_SECURITY: ${GHOSTCAL_SMTP_SECURITY:-starttls}
+  GHOSTCAL_SMTP_USERNAME: ${GHOSTCAL_SMTP_USERNAME:-}
+  GHOSTCAL_SMTP_PASSWORD: ${GHOSTCAL_SMTP_PASSWORD:-}
   GHOSTCAL_EMAIL_FROM: ${GHOSTCAL_EMAIL_FROM:-GhostCal <onboarding@resend.dev>}
   # Instance administration: see .env.example. Empty by default (no administrator, sign-up
   # decided from the view, open until someone closes it).
@@ -24,6 +30,10 @@ x-ghostcal-env: &ghostcal-env
 services:
   postgres:
     image: docker.io/library/postgres:16-alpine
+    # Memory caps: a leak or a spike in one container must not take the machine down. Measured
+    # on 2026-12-07 on a hosted instance with fifteen accounts: about 570 MiB for all containers
+    # together. The caps leave wide headroom; raise them for a large instance.
+    mem_limit: 512m
     environment:
       POSTGRES_USER: ghostcal
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -40,6 +50,7 @@ services:
 
   redis:
     image: docker.io/library/redis:7-alpine
+    mem_limit: 256m
     volumes:
       - ghostcal-redisdata:/data:Z
     healthcheck:
@@ -54,6 +65,7 @@ services:
       context: .
       dockerfile: Containerfile
     image: ghostcal:local
+    mem_limit: 512m
     command: ["alembic", "upgrade", "head"]
     environment: *ghostcal-env
     depends_on:
@@ -63,6 +75,7 @@ services:
   app:
     build: *build
     image: ghostcal:local
+    mem_limit: 512m
     command:
       ["uvicorn", "ghostcal.presentation.api:app", "--host", "0.0.0.0", "--port", "8000"]
     environment: *ghostcal-env
@@ -78,6 +91,7 @@ services:
   worker:
     build: *build
     image: ghostcal:local
+    mem_limit: 512m
     command: ["celery", "-A", "ghostcal.celery_app:celery_app", "worker", "-l", "info"]
     environment: *ghostcal-env
     depends_on:
@@ -93,6 +107,7 @@ services:
   beat:
     build: *build
     image: ghostcal:local
+    mem_limit: 256m
     command:
       - celery
       - -A
