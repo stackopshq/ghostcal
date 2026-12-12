@@ -62,6 +62,22 @@ Ce qui saccadait dans l'application Flutter, et ce qui le remplace ici :
 - la grille des heures est un seul `Canvas` ; défilement, transitions, feuilles et retour
   haptique sont ceux d'iOS.
 
+## Le widget
+
+`GhostcalWidget` affiche les prochains rendez-vous sur l'écran d'accueil (petit, moyen,
+grand) et l'écran verrouillé (rectangulaire, en ligne). Il ne déchiffre rien : la clé du
+coffre ne vit qu'en mémoire dans l'application. À chaque chargement de l'agenda,
+l'application dépose les sept prochains jours dans le groupe `group.ch.stackops.ghostcal`
+(`Ghostcal/Partage/ApercuDuWidget.swift`), protégé par iOS jusqu'au premier
+déverrouillage et effacé à la déconnexion.
+
+Les titres n'y vont que si « Titres dans le widget » est activé dans les Réglages, coupé
+par défaut : sans lui, le widget montre des créneaux « Occupé ». Couper l'interrupteur
+retire les titres du dépôt tout de suite.
+
+Le groupe d'applications doit exister sur le compte Apple : la signature automatique le
+crée avec `-allowProvisioningUpdates`.
+
 ## Où on en est
 
 **Étape 1 (cette version)** : connexion avec second facteur, coffre et phrase de

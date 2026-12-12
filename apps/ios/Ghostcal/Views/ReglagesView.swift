@@ -7,6 +7,7 @@ import SwiftUI
 struct ReglagesView: View {
     @EnvironmentObject private var session: Session
     @AppStorage(DelaiDeVerrouillage.cle) private var delai = DelaiDeVerrouillage.immediat.rawValue
+    @AppStorage(PublicationDuWidget.cleTitres) private var titresDansLeWidget = false
     @State private var confirmerLaSortie = false
 
     var body: some View {
@@ -46,6 +47,22 @@ struct ReglagesView: View {
                 Text("Sécurité")
             } footer: {
                 Text("Le coffre se referme quand l'application quitte l'écran, après ce délai.")
+            }
+            .lignesSurMateriau()
+
+            Section {
+                Toggle("Titres dans le widget", isOn: $titresDansLeWidget)
+                    .onChange(of: titresDansLeWidget) { _, oui in
+                        if !oui { PublicationDuWidget.masquerLesTitres() }
+                    }
+            } header: {
+                Text("Widget")
+            } footer: {
+                if titresDansLeWidget {
+                    Text("Les titres des sept prochains jours sont copiés en clair sur cet appareil pour le widget, hors du coffre. Ils n'en sortent pas et sont effacés à la déconnexion. Ils apparaissent au prochain chargement de l'agenda.")
+                } else {
+                    Text("Le widget montre vos créneaux occupés, sans titre : rien de déchiffré ne quitte le coffre.")
+                }
             }
             .lignesSurMateriau()
 

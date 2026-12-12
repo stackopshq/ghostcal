@@ -144,3 +144,67 @@ final class ContenusTests: XCTestCase {
         XCTAssertEqual(invite?.notes, "")
     }
 }
+
+final class WidgetTests: XCTestCase {
+    private let cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Zurich")!
+        return c
+    }()
+
+    private func ligne(_ id: String, _ debut: Date, heures: Double = 1, calendrier: String? = "c1")
+        -> LigneDAgenda
+    {
+        LigneDAgenda(
+            id: id, evenement: id, debut: debut, fin: debut.addingTimeInterval(heures * 3600),
+            journeeEntiere: false, lectureSeule: false, provenance: .dechiffre, titre: "Secret \(id)",
+            lieu: nil, source: "ghostcal", calendrier: calendrier, invite: nil)
+    }
+
+    func testTitresMasquesParDefaut() {
+        UserDefaults.standard.removeObject(forKey: PublicationDuWidget.cleTitres)
+        XCTAssertFalse(PublicationDuWidget.titresVisibles)
+    }
+
+    func testApercuSansTitreNeContientAucunTitre() throws {
+        let maintenant = cal.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 10))!
+        let periode = DateInterval(
+            start: cal.date(byAdding: .day, value: -10, to: maintenant)!,
+            end: cal.date(byAdding: .day, value: 30, to: maintenant)!)
+        let a = try XCTUnwrap(PublicationDuWidget.apercu(
+            [ligne("a", maintenant.addingTimeInterval(3600))], periode: periode, calendriers: [],
+            masques: [], titres: false, maintenant: maintenant, calendrier: cal))
+        XCTAssertEqual(a.lignes.count, 1)
+        XCTAssertNil(a.lignes[0].titre)
+        let json = String(decoding: try JSONEncoder().encode(a), as: UTF8.self)
+        XCTAssertFalse(json.contains("Secret"))
+    }
+
+    func testApercuFiltrePasseHorizonEtMasques() throws {
+        let maintenant = cal.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 10))!
+        let periode = DateInterval(
+            start: cal.date(byAdding: .day, value: -10, to: maintenant)!,
+            end: cal.date(byAdding: .day, value: 30, to: maintenant)!)
+        let lignes = [
+            ligne("passee", maintenant.addingTimeInterval(-7200)),
+            ligne("en-cours", maintenant.addingTimeInterval(-1800)),
+            ligne("loin", cal.date(byAdding: .day, value: 9, to: maintenant)!),
+            ligne("masquee", maintenant.addingTimeInterval(3600), calendrier: "c2"),
+            ligne("demain", cal.date(byAdding: .day, value: 1, to: maintenant)!),
+        ]
+        let a = try XCTUnwrap(PublicationDuWidget.apercu(
+            lignes, periode: periode, calendriers: [], masques: ["c2"], titres: true,
+            maintenant: maintenant, calendrier: cal))
+        XCTAssertEqual(a.lignes.map(\.titre), ["Secret en-cours", "Secret demain"])
+    }
+
+    func testPeriodeQuiNeCouvrePasLaSemaineNePublieRien() {
+        let maintenant = cal.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 10))!
+        let mars = DateInterval(
+            start: cal.date(from: DateComponents(year: 2027, month: 3, day: 1))!,
+            end: cal.date(from: DateComponents(year: 2027, month: 4, day: 1))!)
+        XCTAssertNil(PublicationDuWidget.apercu(
+            [], periode: mars, calendriers: [], masques: [], titres: true, maintenant: maintenant,
+            calendrier: cal))
+    }
+}

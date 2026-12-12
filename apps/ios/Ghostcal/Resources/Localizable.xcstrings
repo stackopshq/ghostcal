@@ -1,6 +1,5 @@
 {
   "sourceLanguage": "fr",
-  "version": "1.0",
   "strings": {
     "%lld événements": {
       "localizations": {
@@ -38,6 +37,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "+ %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ %lld"
           }
         }
       }
@@ -248,6 +257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account"
+          }
+        }
+      }
+    },
+    "Dentiste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentist"
           }
         }
       }
@@ -492,12 +511,32 @@
         }
       }
     },
+    "Le widget montre vos créneaux occupés, sans titre : rien de déchiffré ne quitte le coffre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget shows your busy times without titles: nothing decrypted leaves the vault."
+          }
+        }
+      }
+    },
     "Lecture seule": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Read-only"
+          }
+        }
+      }
+    },
+    "Les titres des sept prochains jours sont copiés en clair sur cet appareil pour le widget, hors du coffre. Ils n'en sortent pas et sont effacés à la déconnexion. Ils apparaissent au prochain chargement de l'agenda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titles for the next seven days are copied unencrypted to this device for the widget, outside the vault. They never leave it and are erased when you sign out. They appear the next time the calendar loads."
           }
         }
       }
@@ -572,12 +611,32 @@
         }
       }
     },
+    "Occupé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busy"
+          }
+        }
+      }
+    },
     "Organisation": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Organization"
+          }
+        }
+      }
+    },
+    "Ouvrez GhostCal pour remplir le widget.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open GhostCal to fill the widget."
           }
         }
       }
@@ -608,6 +667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing that day."
+          }
+        }
+      }
+    },
+    "Rien de prévu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing planned"
           }
         }
       }
@@ -648,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Booked by"
+          }
+        }
+      }
+    },
+    "Réunion d'équipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team meeting"
           }
         }
       }
@@ -772,6 +851,16 @@
         }
       }
     },
+    "Titres dans le widget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titles in the widget"
+          }
+        }
+      }
+    },
     "Toute la série": {
       "localizations": {
         "en": {
@@ -862,6 +951,16 @@
         }
       }
     },
+    "Vos prochains rendez-vous.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your upcoming appointments."
+          }
+        }
+      }
+    },
     "Votre agenda reste sur le serveur, chiffré. Il faudra vous reconnecter.": {
       "localizations": {
         "en": {
@@ -908,6 +1007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "View"
+          }
+        }
+      }
+    },
+    "Widget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
           }
         }
       }
@@ -962,5 +1071,6 @@
         }
       }
     }
-  }
+  },
+  "version": "1.0"
 }

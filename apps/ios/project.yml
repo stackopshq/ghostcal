@@ -45,9 +45,12 @@ targets:
       # Bibliothèque statique : liée, jamais embarquée.
       - framework: GhostcalCrypto.xcframework
         embed: false
+      - target: GhostcalWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ch.stackops.ghostcal
+        # Le groupe d'applications partagé avec le widget (DepotDuWidget).
+        CODE_SIGN_ENTITLEMENTS: Ghostcal/Ghostcal.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -59,6 +62,28 @@ targets:
         INFOPLIST_KEY_NSFaceIDUsageDescription: Face ID déverrouille votre agenda chiffré.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         OTHER_LDFLAGS: -lc++
+
+  # Le widget d'agenda. Il ne lie pas le cœur cryptographique : il ne déchiffre rien et
+  # lit seulement l'aperçu que l'application dépose dans le groupe partagé.
+  GhostcalWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: GhostcalWidget
+      - path: Ghostcal/Partage
+      # Le même catalogue que l'application : une seule traduction par chaîne.
+      - path: Ghostcal/Resources/Localizable.xcstrings
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.stackops.ghostcal.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: GhostcalWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: GhostcalWidget/GhostcalWidget.entitlements
+        SKIP_INSTALL: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
 
   GhostcalTests:
     type: bundle.unit-test

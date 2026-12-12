@@ -126,6 +126,7 @@ final class AgendaModele: ObservableObject {
             organisationChargee = organisation
             charge = true
             erreur = nil
+            PublicationDuWidget.publier(l, periode: periode, calendriers: c, masques: masques)
         } catch is CancellationError {
         } catch {
             if (error as? URLError)?.code == .cancelled { return }

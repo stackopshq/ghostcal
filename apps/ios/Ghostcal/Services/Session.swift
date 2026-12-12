@@ -140,6 +140,7 @@ final class Session: ObservableObject {
         organisations = []
         Trousseau.retirer(Trousseau.jetonDAcces)
         Trousseau.retirer(Trousseau.jetonDeRafraichissement)
+        PublicationDuWidget.effacer()
         etat = .dehors
     }
 
