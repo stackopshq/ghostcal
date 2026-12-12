@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "%@ · %lld créneaux · %lld votes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld slots · %lld votes"
+          }
+        }
+      }
+    },
+    "%lld créneaux choisis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld slots chosen"
+          }
+        }
+      }
+    },
+    "%lld jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days"
+          }
+        }
+      }
+    },
+    "%lld votes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld votes"
+          }
+        }
+      }
+    },
     "%lld événements": {
       "localizations": {
         "en": {
@@ -71,6 +111,46 @@
         }
       }
     },
+    "Actif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        }
+      }
+    },
+    "Actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        }
+      }
+    },
+    "Administrateur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin"
+          }
+        }
+      }
+    },
+    "Adresse e-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email address"
+          }
+        }
+      }
+    },
     "Agenda": {
       "localizations": {
         "en": {
@@ -91,12 +171,82 @@
         }
       }
     },
+    "Ajouter ce créneau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add this slot"
+          }
+        }
+      }
+    },
+    "Ajouter une plage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a time range"
+          }
+        }
+      }
+    },
+    "Ajouter une question": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a question"
+          }
+        }
+      }
+    },
     "Annuler": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Annuler cette réunion ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel this meeting?"
+          }
+        }
+      }
+    },
+    "Annuler la réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel meeting"
+          }
+        }
+      }
+    },
+    "Annulée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        }
+      }
+    },
+    "Aperçu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
           }
         }
       }
@@ -131,12 +281,62 @@
         }
       }
     },
+    "Au moins deux.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least two."
+          }
+        }
+      }
+    },
+    "Aucun horaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No schedule"
+          }
+        }
+      }
+    },
+    "Aucun sondage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No polls"
+          }
+        }
+      }
+    },
+    "Aucun type de rendez-vous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No appointment types"
+          }
+        }
+      }
+    },
     "Aucun événement dans les deux prochains mois.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No events in the next two months."
+          }
+        }
+      }
+    },
+    "Aucune": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       }
@@ -151,12 +351,62 @@
         }
       }
     },
+    "Aucune plage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No time ranges"
+          }
+        }
+      }
+    },
+    "Aucune réunion passée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No past meetings"
+          }
+        }
+      }
+    },
+    "Aucune réunion à venir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No upcoming meetings"
+          }
+        }
+      }
+    },
+    "Aucune tâche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tasks"
+          }
+        }
+      }
+    },
     "Aujourd'hui": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        }
+      }
+    },
+    "Autre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
           }
         }
       }
@@ -181,12 +431,42 @@
         }
       }
     },
+    "Case à cocher": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checkbox"
+          }
+        }
+      }
+    },
     "Ce code n'a pas été accepté. Le suivant sera peut-être le bon : ils changent toutes les trente secondes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This code was not accepted. The next one may be: they change every thirty seconds."
+          }
+        }
+      }
+    },
+    "Ce lien contient la clé de l'organisation : transmettez-le à cette personne seulement. Sans lui, elle ne pourra pas lire les agendas chiffrés.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This link carries the organization's key: send it to this person only. Without it, they cannot read the encrypted calendars."
+          }
+        }
+      }
+    },
+    "Ce lien n'est pas valide.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This link is not valid."
           }
         }
       }
@@ -211,6 +491,16 @@
         }
       }
     },
+    "Cette image ne peut pas être lue.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image cannot be read."
+          }
+        }
+      }
+    },
     "Cette occurrence": {
       "localizations": {
         "en": {
@@ -227,6 +517,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "This phrase does not unlock the vault."
+          }
+        }
+      }
+    },
+    "Changer le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change link"
+          }
+        }
+      }
+    },
+    "Choix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choice"
+          }
+        }
+      }
+    },
+    "Clos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
           }
         }
       }
@@ -261,6 +581,86 @@
         }
       }
     },
+    "Continuer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Courriel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      }
+    },
+    "Créer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Créez-en un pour qu'on puisse réserver un créneau avec vous.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create one so people can book time with you."
+          }
+        }
+      }
+    },
+    "Créneau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slot"
+          }
+        }
+      }
+    },
+    "Créneau retenu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slot chosen"
+          }
+        }
+      }
+    },
+    "Créneaux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slots"
+          }
+        }
+      }
+    },
+    "Créneaux proposés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposed slots"
+          }
+        }
+      }
+    },
     "Dentiste": {
       "localizations": {
         "en": {
@@ -281,12 +681,62 @@
         }
       }
     },
+    "Disponibilités": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Availability"
+          }
+        }
+      }
+    },
+    "Disponibilités indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Availability unavailable"
+          }
+        }
+      }
+    },
+    "Dites quand on peut réserver un rendez-vous avec vous.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say when people can book time with you."
+          }
+        }
+      }
+    },
+    "Durée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        }
+      }
+    },
     "Début": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Starts"
+          }
+        }
+      }
+    },
+    "Déjeuner avec Camille demain 12h30": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunch with Sam tomorrow 12:30pm"
           }
         }
       }
@@ -311,12 +761,52 @@
         }
       }
     },
+    "En personne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In person"
+          }
+        }
+      }
+    },
     "Enregistrer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save"
+          }
+        }
+      }
+    },
+    "Envoyer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Envoyer un lien de réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a meeting link"
+          }
+        }
+      }
+    },
+    "Faites (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done (%lld)"
           }
         }
       }
@@ -341,12 +831,82 @@
         }
       }
     },
+    "Fuseau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time zone"
+          }
+        }
+      }
+    },
+    "Fuseau de l'invité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest's time zone"
+          }
+        }
+      }
+    },
+    "Fuseau horaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time zone"
+          }
+        }
+      }
+    },
     "GhostCal": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "GhostCal"
+          }
+        }
+      }
+    },
+    "Heures de bureau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Office hours"
+          }
+        }
+      }
+    },
+    "Horaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        }
+      }
+    },
+    "Horaire enregistré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule saved"
+          }
+        }
+      }
+    },
+    "Il perd l'accès aux agendas de l'organisation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They lose access to the organization's calendars."
           }
         }
       }
@@ -367,6 +927,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Immediately"
+          }
+        }
+      }
+    },
+    "Intervalle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interval"
+          }
+        }
+      }
+    },
+    "Invitation envoyée à %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation sent to %@."
+          }
+        }
+      }
+    },
+    "Inviter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite"
+          }
+        }
+      }
+    },
+    "Inviter un membre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite a member"
+          }
+        }
+      }
+    },
+    "Invité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest"
           }
         }
       }
@@ -397,6 +1007,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "All-day"
+          }
+        }
+      }
+    },
+    "L'invité est prévenu par courriel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The guest is notified by email."
+          }
+        }
+      }
+    },
+    "L'invité le reçoit par courriel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The guest receives it by email."
           }
         }
       }
@@ -451,6 +1081,16 @@
         }
       }
     },
+    "Le lien ne mènera plus nulle part.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link will no longer lead anywhere."
+          }
+        }
+      }
+    },
     "Le serveur a refusé la demande (%lld).": {
       "localizations": {
         "en": {
@@ -487,6 +1127,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server does not respond. Check the address and your connection."
+          }
+        }
+      }
+    },
+    "Le sondage se ferme et les votants sont invités à ce créneau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The poll closes and voters are invited to this slot."
+          }
+        }
+      }
+    },
+    "Le texte reste sur l'appareil : il n'en sort que chiffré, avec l'événement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The text stays on the device: it only leaves encrypted, with the event."
           }
         }
       }
@@ -531,12 +1191,62 @@
         }
       }
     },
+    "Les rendez-vous pris sur vos pages de réservation apparaissent ici.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appointments booked on your booking pages appear here."
+          }
+        }
+      }
+    },
+    "Les réponses sont chiffrées pour vous seul.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers are encrypted for you alone."
+          }
+        }
+      }
+    },
     "Les titres des sept prochains jours sont copiés en clair sur cet appareil pour le widget, hors du coffre. Ils n'en sortent pas et sont effacés à la déconnexion. Ils apparaissent au prochain chargement de l'agenda.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Titles for the next seven days are copied unencrypted to this device for the widget, outside the vault. They never leave it and are erased when you sign out. They appear the next time the calendar loads."
+          }
+        }
+      }
+    },
+    "Libellé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Label"
+          }
+        }
+      }
+    },
+    "Lien de réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting link"
+          }
+        }
+      }
+    },
+    "Lien envoyé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link sent"
           }
         }
       }
@@ -561,12 +1271,82 @@
         }
       }
     },
+    "Marge après": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buffer after"
+          }
+        }
+      }
+    },
+    "Marge avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buffer before"
+          }
+        }
+      }
+    },
+    "Marquer faite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark done"
+          }
+        }
+      }
+    },
+    "Marquer à faire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark to do"
+          }
+        }
+      }
+    },
+    "Membre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member"
+          }
+        }
+      }
+    },
+    "Membre retiré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member removed"
+          }
+        }
+      }
+    },
     "Modifier": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Edit"
+          }
+        }
+      }
+    },
+    "Modifier la tâche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit task"
           }
         }
       }
@@ -601,12 +1381,102 @@
         }
       }
     },
+    "Nom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nom illisible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unreadable name"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Nouveau sondage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New poll"
+          }
+        }
+      }
+    },
+    "Nouveau type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New type"
+          }
+        }
+      }
+    },
+    "Nouvel horaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New schedule"
+          }
+        }
+      }
+    },
     "Nouvel événement": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New event"
+          }
+        }
+      }
+    },
+    "Nouvelle tâche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New task"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Obligatoire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
           }
         }
       }
@@ -621,12 +1491,42 @@
         }
       }
     },
+    "Options": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        }
+      }
+    },
     "Organisation": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Organization"
+          }
+        }
+      }
+    },
+    "Ouvert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Ouverture de l'agenda…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening calendar…"
           }
         }
       }
@@ -651,12 +1551,322 @@
         }
       }
     },
+    "Partager": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Partager le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share link"
+          }
+        }
+      }
+    },
+    "Partager le lien d'invitation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share invitation link"
+          }
+        }
+      }
+    },
+    "Passées": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past"
+          }
+        }
+      }
+    },
+    "Photo mise à jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo updated"
+          }
+        }
+      }
+    },
     "Phrase de récupération": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Recovery phrase"
+          }
+        }
+      }
+    },
+    "Plus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Pour le": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due"
+          }
+        }
+      }
+    },
+    "Profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Profil enregistré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile saved"
+          }
+        }
+      }
+    },
+    "Profil indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile unavailable"
+          }
+        }
+      }
+    },
+    "Proposez plusieurs créneaux et laissez vos invités choisir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propose several slots and let your guests choose."
+          }
+        }
+      }
+    },
+    "Propriétaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        }
+      }
+    },
+    "Préavis minimum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum notice"
+          }
+        }
+      }
+    },
+    "Période": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "Quand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When"
+          }
+        }
+      }
+    },
+    "Question": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question"
+          }
+        }
+      }
+    },
+    "Questions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions"
+          }
+        }
+      }
+    },
+    "Recherche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Recherche indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search unavailable"
+          }
+        }
+      }
+    },
+    "Rechercher": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Rechercher dans l'agenda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the calendar"
+          }
+        }
+      }
+    },
+    "Rejoindre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join"
+          }
+        }
+      }
+    },
+    "Rendez-vous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appointment"
+          }
+        }
+      }
+    },
+    "Retenir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
+    "Retenir ce créneau ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose this slot?"
+          }
+        }
+      }
+    },
+    "Retenu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen"
+          }
+        }
+      }
+    },
+    "Retirer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Retirer %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        }
+      }
+    },
+    "Retirer ce membre ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this member?"
+          }
+        }
+      }
+    },
+    "Retirer de l'organisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from organization"
+          }
+        }
+      }
+    },
+    "Retirer la photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove photo"
           }
         }
       }
@@ -711,6 +1921,26 @@
         }
       }
     },
+    "Réponses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers"
+          }
+        }
+      }
+    },
+    "Réservable sur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bookable over"
+          }
+        }
+      }
+    },
     "Réservé par": {
       "localizations": {
         "en": {
@@ -721,12 +1951,92 @@
         }
       }
     },
+    "Réunion annulée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting cancelled"
+          }
+        }
+      }
+    },
     "Réunion d'équipe": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Team meeting"
+          }
+        }
+      }
+    },
+    "Réunions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetings"
+          }
+        }
+      }
+    },
+    "Réunions indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetings unavailable"
+          }
+        }
+      }
+    },
+    "Rôle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Role"
+          }
+        }
+      }
+    },
+    "Rôle modifié": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Role changed"
+          }
+        }
+      }
+    },
+    "Sa page de réservation disparaît. Les réunions déjà prises restent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its booking page goes away. Meetings already booked remain."
+          }
+        }
+      }
+    },
+    "Saisie rapide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick entry"
+          }
+        }
+      }
+    },
+    "Sans libellé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No label"
           }
         }
       }
@@ -801,12 +2111,92 @@
         }
       }
     },
+    "Sondage créé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poll created"
+          }
+        }
+      }
+    },
+    "Sondage indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poll unavailable"
+          }
+        }
+      }
+    },
+    "Sondage supprimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poll deleted"
+          }
+        }
+      }
+    },
+    "Sondages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polls"
+          }
+        }
+      }
+    },
+    "Sondages indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polls unavailable"
+          }
+        }
+      }
+    },
     "Supprimer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        }
+      }
+    },
+    "Supprimer ce sondage ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this poll?"
+          }
+        }
+      }
+    },
+    "Supprimer ce type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this type"
+          }
+        }
+      }
+    },
+    "Supprimer ce type de rendez-vous ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this appointment type?"
           }
         }
       }
@@ -831,12 +2221,42 @@
         }
       }
     },
+    "Supprimer le sondage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete poll"
+          }
+        }
+      }
+    },
     "Sécurité": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Security"
+          }
+        }
+      }
+    },
+    "Texte court": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short text"
+          }
+        }
+      }
+    },
+    "Texte long": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long text"
           }
         }
       }
@@ -857,6 +2277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titles in the widget"
+          }
+        }
+      }
+    },
+    "Touchez + pour en ajouter une.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap + to add one."
           }
         }
       }
@@ -891,12 +2321,132 @@
         }
       }
     },
+    "Type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Type de rendez-vous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appointment type"
+          }
+        }
+      }
+    },
+    "Type enregistré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type saved"
+          }
+        }
+      }
+    },
+    "Type supprimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type deleted"
+          }
+        }
+      }
+    },
+    "Types de rendez-vous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appointment types"
+          }
+        }
+      }
+    },
+    "Types indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Types unavailable"
+          }
+        }
+      }
+    },
+    "Tâche supprimée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task deleted"
+          }
+        }
+      }
+    },
+    "Tâches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks"
+          }
+        }
+      }
+    },
+    "Tâches indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks unavailable"
+          }
+        }
+      }
+    },
+    "Téléphone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        }
+      }
+    },
     "Une erreur inattendue est survenue.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "An unexpected error occurred."
+          }
+        }
+      }
+    },
+    "Une option par ligne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One option per line"
+          }
+        }
+      }
+    },
+    "Une plage finit avant de commencer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A time range ends before it starts."
           }
         }
       }
@@ -961,6 +2511,16 @@
         }
       }
     },
+    "Votants": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voters"
+          }
+        }
+      }
+    },
     "Votre agenda reste sur le serveur, chiffré. Il faudra vous reconnecter.": {
       "localizations": {
         "en": {
@@ -1011,6 +2571,16 @@
         }
       }
     },
+    "Vérifié": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified"
+          }
+        }
+      }
+    },
     "Widget": {
       "localizations": {
         "en": {
@@ -1027,6 +2597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upcoming"
+          }
+        }
+      }
+    },
+    "Échéance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due date"
+          }
+        }
+      }
+    },
+    "Équipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team"
+          }
+        }
+      }
+    },
+    "Équipe indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team unavailable"
+          }
+        }
+      }
+    },
+    "État": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
           }
         }
       }
