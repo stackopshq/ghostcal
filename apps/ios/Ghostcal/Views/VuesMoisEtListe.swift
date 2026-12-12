@@ -161,6 +161,29 @@ struct VueListe: View {
 }
 
 /// Une ligne d'événement dans une liste : la pastille du calendrier, le titre, les heures.
+/// Ce qu'une ligne occupe d'un jour donné, comme le Calendrier d'Apple l'écrit : un
+/// événement de minuit à minuit, ou qui couvre tout le jour, est une journée, même sans
+/// le drapeau « journée entière » (un abonnement ou le web en posent ainsi).
+enum HeuresDuJour: Equatable {
+    case journee
+    case plage(Date, Date)
+    case des(Date)
+    case jusqua(Date)
+
+    init(_ l: LigneDAgenda, jour: Date, calendrier: Calendar = .current) {
+        let debutDuJour = calendrier.startOfDay(for: jour)
+        let finDuJour = calendrier.date(byAdding: .day, value: 1, to: debutDuJour)!
+        let commenceAvant = l.debut <= debutDuJour
+        let finitApres = l.fin >= finDuJour
+        switch (l.journeeEntiere, commenceAvant, finitApres) {
+        case (true, _, _), (false, true, true): self = .journee
+        case (false, false, true): self = .des(l.debut)
+        case (false, true, false): self = .jusqua(l.fin)
+        case (false, false, false): self = .plage(l.debut, l.fin)
+        }
+    }
+}
+
 struct LigneDeListe: View {
     let ligne: LigneDAgenda
     let couleur: Color
@@ -169,13 +192,20 @@ struct LigneDeListe: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .trailing, spacing: 2) {
-                if ligne.journeeEntiere {
+                switch HeuresDuJour(ligne, jour: jour) {
+                case .journee:
                     Text("Journée").font(.caption)
-                } else {
-                    Text(ligne.debut.formatted(date: .omitted, time: .shortened)).font(.caption)
-                    Text(ligne.fin.formatted(date: .omitted, time: .shortened))
+                case .plage(let debut, let fin):
+                    Text(debut.formatted(date: .omitted, time: .shortened)).font(.caption)
+                    Text(fin.formatted(date: .omitted, time: .shortened))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                case .des(let debut):
+                    Text("dès").font(.caption2).foregroundStyle(.secondary)
+                    Text(debut.formatted(date: .omitted, time: .shortened)).font(.caption)
+                case .jusqua(let fin):
+                    Text("jusqu'à").font(.caption2).foregroundStyle(.secondary)
+                    Text(fin.formatted(date: .omitted, time: .shortened)).font(.caption)
                 }
             }
             .monospacedDigit()

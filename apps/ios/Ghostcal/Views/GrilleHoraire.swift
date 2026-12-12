@@ -72,7 +72,7 @@ struct GrilleHoraire: View {
 
     @ViewBuilder
     private var journeesEntieres: some View {
-        let parJour = jours.map { j in modele.lignes(du: j).filter(\.journeeEntiere) }
+        let parJour = jours.map { j in modele.lignes(du: j).filter { HeuresDuJour($0, jour: j) == .journee } }
         if parJour.contains(where: { !$0.isEmpty }) {
             HStack(alignment: .top, spacing: 0) {
                 Text("Journée")
@@ -106,7 +106,7 @@ struct GrilleHoraire: View {
                 }
             }
             .padding(.vertical, 4)
-            .background(.regularMaterial)
+            .background(.thinMaterial)
         }
     }
 
@@ -154,7 +154,7 @@ struct GrilleHoraire: View {
 
     private func colonne(_ jour: Date) -> some View {
         let debutDuJour = calendrier.startOfDay(for: jour)
-        let lignes = modele.lignes(du: jour).filter { !$0.journeeEntiere }
+        let lignes = modele.lignes(du: jour).filter { HeuresDuJour($0, jour: jour) != .journee }
         let places = Couloirs.repartir(
             lignes.map { (debut: max($0.debut, debutDuJour), fin: $0.fin) })
         return GeometryReader { geo in

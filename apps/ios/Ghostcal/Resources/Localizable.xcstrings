@@ -2781,6 +2781,26 @@
         }
       }
     },
+    "dès": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from"
+          }
+        }
+      }
+    },
+    "jusqu'à": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "until"
+          }
+        }
+      }
+    },
     "la biométrie": {
       "localizations": {
         "en": {
