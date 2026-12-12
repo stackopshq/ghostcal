@@ -211,8 +211,9 @@ ios:
       when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags: [macos]
-  # One Mac shared with GhostPass, Le Terrier and Domokit: one xcodebuild at a time.
-  resource_group: ios-runner-macos
+  # One Mac shared with GhostPass, Le Terrier and Domokit: one build at a time is held by
+  # tools/ios/mac-lock.sh on the Mac itself. No resource_group: it only queues this
+  # project's jobs, and a canceled job once left it held (2026-12-12, MR !25).
   timeout: 45m
   variables:
     GHOSTSUITE: $CI_PROJECT_DIR/ghostsuite
