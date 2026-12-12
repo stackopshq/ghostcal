@@ -14,6 +14,7 @@ ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (asc-key.sh le pose).
 
 Bibliothèque standard de Python et openssl seulement : tourne sur le Mac tel quel.
 """
+
 from __future__ import annotations
 
 import base64
@@ -43,7 +44,7 @@ def der_to_raw(der: bytes) -> bytes:
     for _ in range(2):
         assert der[i] == 0x02
         n = der[i + 1]
-        out += der[i + 2:i + 2 + n].lstrip(b"\x00").rjust(32, b"\x00")
+        out += der[i + 2 : i + 2 + n].lstrip(b"\x00").rjust(32, b"\x00")
         i += 2 + n
     return out
 
@@ -51,10 +52,19 @@ def der_to_raw(der: bytes) -> bytes:
 def jeton() -> str:
     tete = {"alg": "ES256", "kid": os.environ["ASC_KEY_ID"], "typ": "JWT"}
     t = int(time.time())
-    corps = {"iss": os.environ["ASC_ISSUER_ID"], "iat": t, "exp": t + 15 * 60, "aud": "appstoreconnect-v1"}
+    corps = {
+        "iss": os.environ["ASC_ISSUER_ID"],
+        "iat": t,
+        "exp": t + 15 * 60,
+        "aud": "appstoreconnect-v1",
+    }
     a_signer = (b64u(json.dumps(tete).encode()) + "." + b64u(json.dumps(corps).encode())).encode()
-    der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", os.environ["ASC_KEY_PATH"]],
-                         input=a_signer, capture_output=True, check=True).stdout
+    der = subprocess.run(
+        ["openssl", "dgst", "-sha256", "-sign", os.environ["ASC_KEY_PATH"]],
+        input=a_signer,
+        capture_output=True,
+        check=True,
+    ).stdout
     return a_signer.decode() + "." + b64u(der_to_raw(der))
 
 
@@ -70,10 +80,12 @@ class Refus(Exception):
 def appel(methode: str, chemin: str, corps: dict | None = None) -> dict:
     if time.time() - _JETON["a"] > 600:
         _JETON.update(v=jeton(), a=time.time())
-    req = urllib.request.Request(API + chemin, method=methode,
-                                 data=json.dumps(corps).encode() if corps is not None else None,
-                                 headers={"Authorization": "Bearer " + _JETON["v"],
-                                          "Content-Type": "application/json"})
+    req = urllib.request.Request(
+        API + chemin,
+        method=methode,
+        data=json.dumps(corps).encode() if corps is not None else None,
+        headers={"Authorization": "Bearer " + _JETON["v"], "Content-Type": "application/json"},
+    )
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             brut = r.read()
@@ -88,24 +100,47 @@ def appel(methode: str, chemin: str, corps: dict | None = None) -> dict:
 
 
 def build(app: str, numero: str) -> dict | None:
-    lus = appel("GET", f"/builds?filter[app]={app}&filter[version]={numero}&filter[processingState]="
-                       "PROCESSING,FAILED,INVALID,VALID")["data"]
+    lus = appel(
+        "GET",
+        f"/builds?filter[app]={app}&filter[version]={numero}&filter[processingState]="
+        "PROCESSING,FAILED,INVALID,VALID",
+    )["data"]
     return lus[0] if lus else None
 
 
 def a_tester(bid: str) -> None:
     textes = {"fr-FR": os.environ.get("WHATS_NEW_FR"), "en-US": os.environ.get("WHATS_NEW_EN")}
-    deja = {d["attributes"]["locale"]: d["id"] for d in appel("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]}
+    deja = {
+        d["attributes"]["locale"]: d["id"]
+        for d in appel("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
+    }
     for loc, texte in textes.items():
         if not texte:
             continue
         if loc in deja:
-            appel("PATCH", f"/betaBuildLocalizations/{deja[loc]}", {"data": {
-                "type": "betaBuildLocalizations", "id": deja[loc], "attributes": {"whatsNew": texte}}})
+            appel(
+                "PATCH",
+                f"/betaBuildLocalizations/{deja[loc]}",
+                {
+                    "data": {
+                        "type": "betaBuildLocalizations",
+                        "id": deja[loc],
+                        "attributes": {"whatsNew": texte},
+                    }
+                },
+            )
         else:
-            appel("POST", "/betaBuildLocalizations", {"data": {
-                "type": "betaBuildLocalizations", "attributes": {"locale": loc, "whatsNew": texte},
-                "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
+            appel(
+                "POST",
+                "/betaBuildLocalizations",
+                {
+                    "data": {
+                        "type": "betaBuildLocalizations",
+                        "attributes": {"locale": loc, "whatsNew": texte},
+                        "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+                    }
+                },
+            )
 
 
 def main(numero: str | None) -> None:
@@ -117,7 +152,9 @@ def main(numero: str | None) -> None:
         raise SystemExit(f"pas d'app {BUNDLE} dans App Store Connect")
     app = apps[0]["id"]
     if not numero:
-        numero = appel("GET", f"/builds?filter[app]={app}&sort=-uploadedDate&limit=1")["data"][0]["attributes"]["version"]
+        numero = appel("GET", f"/builds?filter[app]={app}&sort=-uploadedDate&limit=1")["data"][0][
+            "attributes"
+        ]["version"]
     print(f"== build {numero}")
 
     debut = time.time()
@@ -129,7 +166,9 @@ def main(numero: str | None) -> None:
         if etat in ("FAILED", "INVALID"):
             raise SystemExit(f"build {numero} refusé par Apple : {etat}")
         if time.time() - debut > ATTENTE_MAX:
-            raise SystemExit(f"build {numero} toujours « {etat} » après 45 min : relancer le job plus tard")
+            raise SystemExit(
+                f"build {numero} toujours « {etat} » après 45 min : relancer le job plus tard"
+            )
         print(f"   {etat}…")
         time.sleep(60)
     bid = b["id"]
@@ -137,10 +176,17 @@ def main(numero: str | None) -> None:
     a_tester(bid)
 
     voulu = os.environ.get("BETA_GROUP", "").strip().lower()
-    groupes = [g for g in appel("GET", f"/apps/{app}/betaGroups?limit=200")["data"]
-               if not voulu or g["attributes"]["name"].strip().lower() == voulu]
+    groupes = [
+        g
+        for g in appel("GET", f"/apps/{app}/betaGroups?limit=200")["data"]
+        if not voulu or g["attributes"]["name"].strip().lower() == voulu
+    ]
     if not groupes:
-        raise SystemExit("aucun groupe de testeurs" + (f" nommé « {voulu} »" if voulu else "") + " pour cette app")
+        raise SystemExit(
+            "aucun groupe de testeurs"
+            + (f" nommé « {voulu} »" if voulu else "")
+            + " pour cette app"
+        )
     externe = False
     for g in groupes:
         nom = g["attributes"]["name"]
@@ -148,15 +194,28 @@ def main(numero: str | None) -> None:
         if interne and g["attributes"].get("hasAccessToAllBuilds"):
             print(f"   « {nom} » (interne) reçoit tous les builds de lui-même")
             continue
-        appel("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
+        appel(
+            "POST",
+            f"/betaGroups/{g['id']}/relationships/builds",
+            {"data": [{"type": "builds", "id": bid}]},
+        )
         print(f"   « {nom} » ({'interne' if interne else 'externe'}) : build ajouté")
         externe = externe or not interne
     if externe:
         try:
-            appel("POST", "/betaAppReviewSubmissions", {"data": {
-                "type": "betaAppReviewSubmissions",
-                "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
-            print("== revue bêta d'Apple demandée : les testeurs externes l'auront une fois acceptée")
+            appel(
+                "POST",
+                "/betaAppReviewSubmissions",
+                {
+                    "data": {
+                        "type": "betaAppReviewSubmissions",
+                        "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+                    }
+                },
+            )
+            print(
+                "== revue bêta d'Apple demandée : les testeurs externes l'auront une fois acceptée"
+            )
         except Refus as e:
             if e.code != 409:
                 raise
