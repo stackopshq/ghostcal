@@ -190,7 +190,7 @@ struct LigneDeListe: View {
     let jour: Date
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .trailing, spacing: 2) {
                 switch HeuresDuJour(ligne, jour: jour) {
                 case .journee:
