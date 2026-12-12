@@ -222,6 +222,13 @@ ios:
     # ne sont dans son PATH.
     - export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
     - echo "utilisateur $(id -un), HOME $HOME"
+    # Rust pour le compte du runner, installé une fois par l'installeur officiel, sans
+    # sudo (accord de Kevin, 2026-12-12). Les cibles iOS s'ajoutent si elles manquent.
+    - |
+      if ! command -v rustup >/dev/null; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal
+      fi
+    - rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
     - |
       for outil in git xcodebuild xcrun xcodegen cargo rustup python3; do
         command -v "$outil" >/dev/null || { echo "$outil not found on this runner"; exit 1; }
