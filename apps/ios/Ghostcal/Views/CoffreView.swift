@@ -13,6 +13,9 @@ struct CoffreView: View {
     @State private var parRecuperation = false
     @State private var confirmerLaSortie = false
     @FocusState private var focus: Bool
+    @Environment(\.scenePhase) private var phase
+    /// Face ID ne se présente qu'une fois de lui-même ; ensuite, le bouton.
+    @State private var dejaPropose = false
 
     var body: some View {
         NavigationStack {
@@ -66,6 +69,20 @@ struct CoffreView: View {
                     .lignesSurMateriau()
                 }
 
+                if Biometrie.active && !parRecuperation {
+                    Section {
+                        Button {
+                            Task { await session.ouvrirParBiometrie() }
+                        } label: {
+                            Label(
+                                String(localized: "Ouvrir avec \(Biometrie.libelle)"),
+                                systemImage: Biometrie.symbole)
+                        }
+                        .disabled(session.occupe)
+                    }
+                    .lignesSurMateriau()
+                }
+
                 Section {
                     Button(action: ouvrir) {
                         HStack {
@@ -100,7 +117,12 @@ struct CoffreView: View {
                     }
                 }
             }
-            .onAppear { focus = true }
+            .onAppear {
+                if Biometrie.active { proposerFaceID() } else { focus = true }
+            }
+            .onChange(of: phase) { _, nouvelle in
+                if nouvelle == .active { proposerFaceID() }
+            }
         }
     }
 
@@ -110,6 +132,14 @@ struct CoffreView: View {
                 localized: "Vous êtes connecté, mais le coffre est resté fermé : \(lisible(raison))")
         }
         return String(localized: "Le contenu de votre agenda est chiffré sur cet appareil. Tapez votre phrase pour l'ouvrir.")
+    }
+
+    /// L'écran paraît souvent pendant que l'application part en arrière-plan : Face ID ne
+    /// se présente qu'au premier plan, et une seule fois de lui-même.
+    private func proposerFaceID() {
+        guard Biometrie.active, !dejaPropose, phase == .active, !parRecuperation else { return }
+        dejaPropose = true
+        Task { await session.ouvrirParBiometrie() }
     }
 
     private func ouvrir() {

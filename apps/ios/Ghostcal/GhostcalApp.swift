@@ -41,6 +41,7 @@ struct Racine: View {
             HoteDAnnonce()
         }
         .animation(.smooth, value: session.etat)
+        .task(id: session.etat) { await session.replanifierLesRappels() }
         .onChange(of: phase) { _, nouvelle in
             switch nouvelle {
             case .background:
@@ -51,6 +52,7 @@ struct Racine: View {
                     session.verrouiller()
                 }
                 partieLe = nil
+                Task { await session.replanifierLesRappels() }
             default:
                 break
             }

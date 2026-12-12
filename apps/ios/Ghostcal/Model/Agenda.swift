@@ -142,6 +142,7 @@ enum VueDAgenda: String, CaseIterable, Identifiable, Sendable {
     case jour
     case semaine
     case mois
+    case annee
     case liste
 
     var id: String { rawValue }
@@ -151,6 +152,7 @@ enum VueDAgenda: String, CaseIterable, Identifiable, Sendable {
         case .jour: return String(localized: "Jour")
         case .semaine: return String(localized: "Semaine")
         case .mois: return String(localized: "Mois")
+        case .annee: return String(localized: "Année")
         case .liste: return String(localized: "Liste")
         }
     }
@@ -160,6 +162,7 @@ enum VueDAgenda: String, CaseIterable, Identifiable, Sendable {
         case .jour: return "calendar.day.timeline.left"
         case .semaine: return "calendar"
         case .mois: return "square.grid.3x3"
+        case .annee: return "square.grid.4x3.fill"
         case .liste: return "list.bullet"
         }
     }

@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import SwiftUI
 
 /// Où en est l'utilisateur : dehors, connecté coffre fermé, ou dedans.
@@ -138,6 +139,52 @@ final class Session: ObservableObject {
         }
     }
 
+    // MARK: - Biométrie
+
+    /// Rouvre le coffre avec la phrase gardée sous Face ID. Une entrée invalidée (nouveau
+    /// visage, code retiré) ou une phrase qui n'ouvre plus rien éteint le réglage : le
+    /// bouton ne doit pas rester là pour échouer à chaque fois.
+    func ouvrirParBiometrie() async {
+        guard Biometrie.active, !occupe else { return }
+        let raison = String(localized: "Ouvrir votre agenda chiffré")
+        let lecture = await Task.detached { Biometrie.lire(raison: raison) }.value
+        switch lecture {
+        case .succes(let phrase):
+            if etat == .dehors {
+                await reprendre(phrase: phrase)
+            } else {
+                await deverrouiller(phrase: phrase)
+            }
+            if erreur as? ErreurDuCoffre == .phraseIncorrecte {
+                Biometrie.retirer()
+            }
+        case .absente:
+            Biometrie.retirer()
+        case .interrompue, .indisponible, .echec:
+            break
+        }
+    }
+
+    /// Garde la phrase sous Face ID, après avoir vérifié qu'elle ouvre bien le coffre.
+    func activerLaBiometrie(phrase: String) async -> Bool {
+        guard let coffre else { return false }
+        occupe = true
+        defer { occupe = false }
+        do {
+            try await coffre.deverrouiller(phrase: phrase)
+        } catch {
+            self.erreur = error
+            return false
+        }
+        return Biometrie.poser(phrase) == errSecSuccess
+    }
+
+    /// Replanifie les rappels de la semaine qui vient, si l'utilisateur les a voulus.
+    func replanifierLesRappels() async {
+        guard etat == .ouvert, let agenda, let organisation else { return }
+        await Rappels.replanifier(agenda, organisation: organisation)
+    }
+
     func verrouiller() {
         guard etat == .ouvert, let coffre else { return }
         Task { await coffre.fermer() }
@@ -156,6 +203,8 @@ final class Session: ObservableObject {
         Trousseau.retirer(Trousseau.jetonDAcces)
         Trousseau.retirer(Trousseau.jetonDeRafraichissement)
         PublicationDuWidget.effacer()
+        Biometrie.retirer()
+        Rappels.arreter()
         etat = .dehors
     }
 

@@ -378,3 +378,48 @@ final class BureauTests: XCTestCase {
         XCTAssertEqual(m.role, "owner")
     }
 }
+
+final class EtapeTroisTests: XCTestCase {
+    private func ligne(
+        _ id: String, debut: Date, minutes: Double = 30, source: String = "booking", journee: Bool = false
+    ) -> LigneDAgenda {
+        LigneDAgenda(
+            id: id, evenement: nil, debut: debut, fin: debut.addingTimeInterval(minutes * 60),
+            journeeEntiere: journee, lectureSeule: false, provenance: .dechiffre, titre: id, lieu: nil,
+            source: source, calendrier: nil, invite: nil)
+    }
+
+    func testRappelsRendezVousSeulementEtAVenir() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let prevus = Rappels.aPrevoir(
+            [
+                ligne("passe", debut: t0.addingTimeInterval(5 * 60)),
+                ligne("loin", debut: t0.addingTimeInterval(3 * 3600)),
+                ligne("pres", debut: t0.addingTimeInterval(3600)),
+                ligne("doublon", debut: t0.addingTimeInterval(3600)),
+                ligne("perso", debut: t0.addingTimeInterval(2 * 3600), source: "ghostcal"),
+                ligne("journee", debut: t0.addingTimeInterval(4 * 3600), journee: true),
+            ], maintenant: t0, avanceMinutes: 10)
+        XCTAssertEqual(prevus.map(\.debut), [t0.addingTimeInterval(3600), t0.addingTimeInterval(3 * 3600)])
+        XCTAssertEqual(prevus[0].quand, t0.addingTimeInterval(50 * 60))
+        XCTAssertEqual(
+            Rappels.aPrevoir(
+                (1...60).map { ligne("r\($0)", debut: t0.addingTimeInterval(Double($0) * 3600)) },
+                maintenant: t0, avanceMinutes: 10
+            ).count, 50)
+    }
+
+    func testJoursOccupes() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Zurich")!
+        func d(_ j: Int, _ h: Int = 0) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: 12, day: j, hour: h))!
+        }
+        let lignes = [
+            ligne("soir", debut: d(3, 22), minutes: 180, source: "ghostcal"),
+            ligne("minuit", debut: d(10, 23), minutes: 60, source: "ghostcal"),
+        ]
+        let jours = AgendaModele.joursOccupes(lignes, calendrier: cal)
+        XCTAssertEqual(jours, [d(3), d(4), d(10)])
+    }
+}
