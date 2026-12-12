@@ -189,6 +189,57 @@ mobile:
       n=$(find integration_test -name '*_test.dart' 2>/dev/null | wc -l)
       echo "NOTE: $n integration test(s) need a real device and do not run here."
 
+# The native Android app (apps/android, Kotlin + Compose, Material 3), which replaces the
+# Flutter one on Android. Same toolchain as GhostPass's `android` job: the suite's Rust
+# core cross-compiled for three ABIs, its Kotlin bindings, JVM tests of the core and the
+# app logic, then an unsigned APK and AAB. Signing and Play upload stay manual (key held
+# outside CI).
+android:
+  stage: verify
+  image: docker.io/library/rust:1.90-trixie
+  timeout: 45m
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^mobile-v/
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - apps/android/**/*
+        - tools/android/**/*
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+  needs: []
+  variables:
+    GHOSTSUITE: $CI_PROJECT_DIR/ghostsuite
+    ANDROID_HOME: $CI_PROJECT_DIR/.android-sdk
+    GRADLE_USER_HOME: $CI_PROJECT_DIR/.gradle-home
+  cache:
+    - key:
+        prefix: android-sdk
+        files: [tools/android/construire-en-ci.sh]
+      paths: [.android-sdk/]
+    - key:
+        prefix: android-gradle
+        files: [apps/android/gradle/wrapper/gradle-wrapper.properties]
+      paths: [.gradle-home/caches/, .gradle-home/wrapper/]
+  script:
+    - git clone --depth 1 --quiet "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/stackopsplatform/products/ghostsuite/ghostsuite.git" "$GHOSTSUITE"
+    - ./tools/android/construire-en-ci.sh
+  # Rootless runners keep /builds between jobs: Gradle intermediates left behind break the
+  # next job's `git clean` (seen on GhostPass, 13 November 2026).
+  after_script:
+    - rm -rf apps/android/*/build/intermediates
+  artifacts:
+    when: always
+    paths:
+      - apps/android/app/build/outputs/bundle/release/app-release.aab
+      - apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+      - apps/android/coeur-hote/build/reports/tests/
+    expire_in: 7 days
+
 # What every Mac job needs: Rust for the runner's account, the tools, the suite's core.
 .mac-ios:
   tags: [macos]
