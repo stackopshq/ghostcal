@@ -1,0 +1,84 @@
+# L'application iPhone et iPad, native : `xcodegen generate` reconstruit le .xcodeproj.
+#
+# Elle remplace l'application Flutter sur iOS (décidé par Kevin le 2026-12-12) : le Liquid
+# Glass d'Apple vient des composants du système, que Flutter redessine au lieu de les
+# employer. Android et macOS restent sur `apps/mobile`.
+#
+# Le .xcodeproj n'est pas versionné : un format que deux personnes ne peuvent pas éditer
+# sans conflit. Ce fichier-ci se relit, se diffe et se fusionne. Dérivé de celui de
+# ghostpass, dont les commentaires expliquent chaque réglage.
+name: Ghostcal
+options:
+  bundleIdPrefix: ch.stackops
+  deploymentTarget:
+    # iOS 17 comme Le Terrier et GhostPass : `#available(iOS 26, *)` donne le verre là où
+    # il existe, le matériau standard ailleurs.
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    # `DEVELOPMENT_TEAM` n'est pas fixé ici : xcodegen laisserait un littéral si la
+    # variable manque, et Xcode refuserait de signer sur un message qui ne dit pas
+    # pourquoi. Il se passe à xcodebuild.
+    CODE_SIGN_STYLE: Automatic
+    # Sans elle, les chaînes du code ne remontent pas dans le catalogue.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Au-dessus de la dernière version Flutter publiée (1.8.3, build 15) : même
+    # identifiant, donc l'App Store exige un numéro plus grand.
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "16"
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+targets:
+  Ghostcal:
+    type: application
+    platform: iOS
+    sources:
+      - path: Ghostcal
+      # Liaisons produites par tools/ios/build-xcframework.sh depuis le cœur commun de la
+      # suite : jamais éditées, jamais versionnées.
+      - path: Generated
+    dependencies:
+      # Bibliothèque statique : liée, jamais embarquée.
+      - framework: GhostcalCrypto.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.stackops.ghostcal
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: GhostCal
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Face ID déverrouille votre agenda chiffré.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        OTHER_LDFLAGS: -lc++
+
+  GhostcalTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Ghostcal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.stackops.ghostcal.tests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Ghostcal.app/Ghostcal
+        BUNDLE_LOADER: $(TEST_HOST)
+
+schemes:
+  Ghostcal:
+    build:
+      targets:
+        Ghostcal: all
+        GhostcalTests: [test]
+    test:
+      targets: [GhostcalTests]
