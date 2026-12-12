@@ -218,6 +218,10 @@ ios:
   variables:
     GHOSTSUITE: $CI_PROJECT_DIR/ghostsuite
   script:
+    # Le shell du runner n'est pas un shell de connexion : ni ~/.cargo/bin ni Homebrew
+    # ne sont dans son PATH.
+    - export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+    - echo "utilisateur $(id -un), HOME $HOME"
     - |
       for outil in git xcodebuild xcrun xcodegen cargo rustup python3; do
         command -v "$outil" >/dev/null || { echo "$outil not found on this runner"; exit 1; }
