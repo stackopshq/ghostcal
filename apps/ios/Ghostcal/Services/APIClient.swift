@@ -126,6 +126,27 @@ actor ClientAPI {
         _ = try await appeler(methode, chemin, corps: corps)
     }
 
+    /// Les octets bruts d'une réponse : une photo, pas du JSON.
+    func octets(_ chemin: String) async throws -> Data {
+        try await appeler("GET", chemin, accepte: "*/*")
+    }
+
+    /// Envoie un fichier en `multipart/form-data`, sous le nom de champ attendu.
+    func televerser(
+        _ chemin: String, champ: String, octets: Data, nomDeFichier: String, type: String
+    ) async throws {
+        let frontiere = "ghostcal-\(UUID().uuidString)"
+        var corps = Data()
+        corps.append(Data("--\(frontiere)\r\n".utf8))
+        corps.append(Data(
+            "Content-Disposition: form-data; name=\"\(champ)\"; filename=\"\(nomDeFichier)\"\r\n".utf8))
+        corps.append(Data("Content-Type: \(type)\r\n\r\n".utf8))
+        corps.append(octets)
+        corps.append(Data("\r\n--\(frontiere)--\r\n".utf8))
+        _ = try await appeler(
+            "POST", chemin, brut: (corps, "multipart/form-data; boundary=\(frontiere)"))
+    }
+
     func url(_ chemin: String, _ requete: [String: String] = [:]) -> URL {
         var composants = URLComponents(url: base, resolvingAgainstBaseURL: false)!
         let joint = (composants.path + "/" + chemin)
@@ -140,14 +161,18 @@ actor ClientAPI {
 
     private func appeler(
         _ methode: String, _ chemin: String, requete: [String: String] = [:],
-        corps: JSONValue? = nil, dejaRafraichi: Bool = false
+        corps: JSONValue? = nil, brut: (Data, String)? = nil, accepte: String = "application/json",
+        dejaRafraichi: Bool = false
     ) async throws -> Data {
         var demande = URLRequest(url: url(chemin, requete), timeoutInterval: Self.delai)
         demande.httpMethod = methode
-        demande.setValue("application/json", forHTTPHeaderField: "accept")
+        demande.setValue(accepte, forHTTPHeaderField: "accept")
         if let corps {
             demande.setValue("application/json", forHTTPHeaderField: "content-type")
             demande.httpBody = try JSONEncoder().encode(corps)
+        } else if let (octets, type) = brut {
+            demande.setValue(type, forHTTPHeaderField: "content-type")
+            demande.httpBody = octets
         }
         if let jetons { demande.setValue("Bearer \(jetons.acces)", forHTTPHeaderField: "authorization") }
         if let organisation { demande.setValue(organisation, forHTTPHeaderField: "x-organization-id") }
@@ -164,7 +189,8 @@ actor ClientAPI {
 
         if statut == 401, !dejaRafraichi, jetons != nil, await rafraichir() {
             return try await appeler(
-                methode, chemin, requete: requete, corps: corps, dejaRafraichi: true)
+                methode, chemin, requete: requete, corps: corps, brut: brut, accepte: accepte,
+                dejaRafraichi: true)
         }
         guard (200..<300).contains(statut) else {
             throw Self.erreur(statut: statut, corps: donnees)

@@ -11,16 +11,22 @@ struct AccueilView: View {
     @StateObject private var agenda = AgendaModele()
     @SceneStorage("ghostcal.onglet") private var onglet = Onglet.agenda
 
-    enum Onglet: String { case agenda, reglages }
+    enum Onglet: String { case agenda, taches, reunions, plus }
 
     var body: some View {
         TabView(selection: $onglet) {
             NavigationStack { AgendaView(modele: agenda) }
                 .tabItem { Label("Agenda", systemImage: "calendar") }
                 .tag(Onglet.agenda)
-            NavigationStack { ReglagesView() }
-                .tabItem { Label("Réglages", systemImage: "gearshape") }
-                .tag(Onglet.reglages)
+            NavigationStack { TachesView() }
+                .tabItem { Label("Tâches", systemImage: "checklist") }
+                .tag(Onglet.taches)
+            NavigationStack { ReunionsView() }
+                .tabItem { Label("Réunions", systemImage: "person.2") }
+                .tag(Onglet.reunions)
+            NavigationStack { PlusView() }
+                .tabItem { Label("Plus", systemImage: "ellipsis.circle") }
+                .tag(Onglet.plus)
         }
         .modifier(BarreDOngletsAdaptable())
     }
@@ -38,5 +44,30 @@ private struct BarreDOngletsAdaptable: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// Le reste : ce qui se règle plus qu'il ne se consulte.
+struct PlusView: View {
+    var body: some View {
+        List {
+            Section {
+                NavigationLink { SondagesView() } label: { Label("Sondages", systemImage: "chart.bar.doc.horizontal") }
+                NavigationLink { TypesDeRendezVousView() } label: {
+                    Label("Types de rendez-vous", systemImage: "calendar.badge.clock")
+                }
+                NavigationLink { HorairesView() } label: { Label("Disponibilités", systemImage: "clock") }
+            }
+            .lignesSurMateriau()
+            Section {
+                NavigationLink { EquipeView() } label: { Label("Équipe", systemImage: "person.3") }
+                NavigationLink { ProfilView() } label: { Label("Profil", systemImage: "person.crop.circle") }
+                NavigationLink { ReglagesView() } label: { Label("Réglages", systemImage: "gearshape") }
+            }
+            .lignesSurMateriau()
+        }
+        .listStyle(.insetGrouped)
+        .surFondGhost()
+        .navigationTitle("Plus")
     }
 }

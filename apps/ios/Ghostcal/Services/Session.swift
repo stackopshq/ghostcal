@@ -49,6 +49,21 @@ final class Session: ObservableObject {
         return AgendaService(api: api, coffre: coffre)
     }
 
+    /// Le reste du compte : tâches, réunions, sondages, rendez-vous, horaires, équipe, profil.
+    var bureau: Bureau? {
+        guard let api, let coffre else { return nil }
+        return Bureau(api: api, coffre: coffre)
+    }
+
+    /// L'adresse du site, pour les liens publics (réservation, sondage, invitation).
+    var site: URL? { AdresseDeServeur.normaliser(serveur).map(Bureau.racine(de:)) }
+
+    /// La clé privée de l'organisation choisie, pour l'envelopper dans une invitation.
+    func clePriveeDeLOrganisation() async -> String? {
+        guard let coffre, let organisation else { return nil }
+        return await coffre.clesDe(organisation)?.privee
+    }
+
     // MARK: - Entrer
 
     func seConnecter(motDePasse: String, codeTotp: String? = nil) async {

@@ -4,11 +4,17 @@ import SwiftUI
 enum FeuilleDAgenda: Identifiable {
     case lire(LigneDAgenda)
     case creer(Date)
+    case recherche
+    case saisie
+    case creerDepuis(ResultatDeSaisie)
 
     var id: String {
         switch self {
         case .lire(let l): return "lire-\(l.id)"
         case .creer(let d): return "creer-\(d.timeIntervalSince1970)"
+        case .recherche: return "recherche"
+        case .saisie: return "saisie"
+        case .creerDepuis(let r): return "saisie-\(r.titre)-\(r.debut?.timeIntervalSince1970 ?? 0)"
         }
     }
 }
@@ -48,6 +54,12 @@ struct AgendaView: View {
                     EvenementView(ligne: ligne, modele: modele)
                 case .creer(let debut):
                     EditeurDEvenementView(modele: modele, debut: debut)
+                case .recherche:
+                    RechercheView(modele: modele) { feuille = .lire($0) }
+                case .saisie:
+                    SaisieRapideView { feuille = .creerDepuis($0) }
+                case .creerDepuis(let r):
+                    EditeurDEvenementView(modele: modele, saisie: r, debutParDefaut: prochaineHeure)
                 }
             }
             .task(id: CleDeChargement(date: modele.date, vue: modele.vue, organisation: session.organisation)) {
@@ -102,8 +114,16 @@ struct AgendaView: View {
             } label: {
                 Label("Vue", systemImage: modele.vue.symbole)
             }
-            Button("Nouvel événement", systemImage: "plus") { creer(prochaineHeure) }
-                .disabled(modele.calendriersInscriptibles.isEmpty)
+            Button("Rechercher", systemImage: "magnifyingglass") { feuille = .recherche }
+            Menu {
+                Button("Saisie rapide", systemImage: "text.cursor") { feuille = .saisie }
+                Button("Nouvel événement", systemImage: "calendar.badge.plus") { creer(prochaineHeure) }
+            } label: {
+                Label("Nouvel événement", systemImage: "plus")
+            } primaryAction: {
+                creer(prochaineHeure)
+            }
+            .disabled(modele.calendriersInscriptibles.isEmpty)
         }
     }
 

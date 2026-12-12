@@ -164,6 +164,10 @@ enum Coeur {
         try deriverCle(phrase: phrase, sel: sel)
     }
 
+    static func chiffrer(cle: Data, clair: Data) throws -> String {
+        try chiffrerSymetrique(cle: cle, clair: clair)
+    }
+
     static func dechiffrer(cle: Data, blob: String) throws -> Data {
         try dechiffrerSymetrique(cle: cle, blob: blob)
     }

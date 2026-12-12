@@ -37,6 +37,21 @@ struct EditeurDEvenementView: View {
         _calendrierChoisi = State(initialValue: parDefaut?.id ?? "")
     }
 
+    /// Pré-rempli par la saisie rapide. Sans date reconnue, l'événement tombe à
+    /// `debutParDefaut`.
+    init(modele: AgendaModele, saisie: ResultatDeSaisie, debutParDefaut: Date) {
+        self.init(modele: modele, debut: saisie.debut ?? debutParDefaut)
+        _titre = State(initialValue: saisie.titre)
+        _lieu = State(initialValue: saisie.lieu)
+        _journeeEntiere = State(initialValue: saisie.journeeEntiere)
+        if let fin = saisie.fin {
+            // Une journée entière se montre jusqu'au dernier jour inclus.
+            _fin = State(
+                initialValue: saisie.journeeEntiere
+                    ? AgendaService.dernierJourInclus(saisie.debut ?? debutParDefaut, fin) : fin)
+        }
+    }
+
     init(modele: AgendaModele, existant: DetailDEvenement, apresEnregistrement: (() -> Void)? = nil) {
         self.modele = modele
         self.existant = existant
