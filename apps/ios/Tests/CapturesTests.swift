@@ -48,8 +48,8 @@ final class CapturesTests: XCTestCase {
 
     private static func calendriers() -> [Calendrier] {
         [
-            #"{"id": "perso", "name": "Personnel", "color": "#34C759", "is_default": true}"#,
-            #"{"id": "travail", "name": "Travail", "color": "#5E5CE6"}"#,
+            ##"{"id": "perso", "name": "Personnel", "color": "#34C759", "is_default": true}"##,
+            ##"{"id": "travail", "name": "Travail", "color": "#5E5CE6"}"##,
         ].compactMap { try? Calendrier(JSONValue.decoder(Data($0.utf8))) }
     }
 
