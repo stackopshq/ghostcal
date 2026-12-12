@@ -31,6 +31,16 @@
         }
       }
     },
+    "%lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
     "%lld votes": {
       "localizations": {
         "en": {
@@ -127,6 +137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actions"
+          }
+        }
+      }
+    },
+    "Activer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
+          }
+        }
+      }
+    },
+    "Activer %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on %@"
           }
         }
       }
@@ -237,6 +267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelled"
+          }
+        }
+      }
+    },
+    "Année": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
           }
         }
       }
@@ -411,6 +451,16 @@
         }
       }
     },
+    "Avant le début": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before it starts"
+          }
+        }
+      }
+    },
     "Calendrier": {
       "localizations": {
         "en": {
@@ -467,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This link is not valid."
+          }
+        }
+      }
+    },
+    "Ce mot de passe n'ouvre pas le coffre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This password does not open the vault."
           }
         }
       }
@@ -657,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proposed slots"
+          }
+        }
+      }
+    },
+    "Dans %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %lld min"
           }
         }
       }
@@ -897,6 +967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schedule saved"
+          }
+        }
+      }
+    },
+    "Il est gardé dans le trousseau de cet appareil, lisible seulement par %@. Ajouter un visage ou une empreinte l'efface.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is kept in this device's keychain, readable only through %@. Adding a face or fingerprint erases it."
           }
         }
       }
@@ -1187,6 +1267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read-only"
+          }
+        }
+      }
+    },
+    "Les notifications sont refusées. Autorisez-les dans Réglages > Notifications > Ghostcal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are turned off. Allow them in Settings > Notifications > Ghostcal."
           }
         }
       }
@@ -1541,12 +1631,32 @@
         }
       }
     },
+    "Ouvrir avec %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with %@"
+          }
+        }
+      }
+    },
     "Ouvrir le coffre": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unlock vault"
+          }
+        }
+      }
+    },
+    "Ouvrir votre agenda chiffré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open your encrypted calendar"
           }
         }
       }
@@ -1627,6 +1737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Due"
+          }
+        }
+      }
+    },
+    "Pour les rendez-vous pris sur vos pages de réservation, les sept jours suivants. Le texte reste neutre : ni invité, ni titre, ni lieu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For appointments booked on your booking pages, over the next seven days. The text stays neutral: no guest, no title, no place."
           }
         }
       }
@@ -1727,6 +1847,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questions"
+          }
+        }
+      }
+    },
+    "Rappeler les rendez-vous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me of appointments"
+          }
+        }
+      }
+    },
+    "Rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
           }
         }
       }
@@ -2587,6 +2727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
+          }
+        }
+      }
+    },
+    "la biométrie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "biometrics"
           }
         }
       }

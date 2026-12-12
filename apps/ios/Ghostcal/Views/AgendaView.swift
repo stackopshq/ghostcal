@@ -83,6 +83,8 @@ struct AgendaView: View {
                 modele: modele, jours: modele.semaine(de: modele.date), ouvrir: ouvrir, creer: creer)
         case .mois:
             VueMois(modele: modele, ouvrir: ouvrir)
+        case .annee:
+            VueAnnee(modele: modele)
         case .liste:
             VueListe(modele: modele, ouvrir: ouvrir)
         }
@@ -134,6 +136,8 @@ struct AgendaView: View {
             return d.formatted(.dateTime.weekday(.wide).day().month(.wide))
         case .semaine, .mois:
             return d.formatted(.dateTime.month(.wide).year())
+        case .annee:
+            return d.formatted(.dateTime.year())
         case .liste:
             return String(localized: "À venir")
         }

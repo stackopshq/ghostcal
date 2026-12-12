@@ -79,6 +79,7 @@ final class AgendaModele: ObservableObject {
             case .jour: (.day, 1)
             case .semaine: (.weekOfYear, 1)
             case .mois: (.month, 1)
+            case .annee: (.year, 1)
             case .liste: (.day, 14)
             }
         date = calendrier.date(byAdding: pas.0, value: pas.1 * sens, to: date) ?? date
@@ -137,6 +138,9 @@ final class AgendaModele: ObservableObject {
     /// Le mois de la date, élargi d'une semaine de chaque côté : la grille d'un mois montre
     /// des jours des mois voisins, et la vue semaine peut chevaucher deux mois.
     private func periodeAutour(_ jour: Date) -> DateInterval {
+        if vue == .annee, let annee = calendrier.dateInterval(of: .year, for: jour) {
+            return annee
+        }
         let mois = calendrier.dateInterval(of: .month, for: jour)!
         let debut = calendrier.date(byAdding: .day, value: -7, to: mois.start)!
         var fin = calendrier.date(byAdding: .day, value: 7, to: mois.end)!
