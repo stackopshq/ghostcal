@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld journées entières": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld all-day"
+          }
+        }
+      }
+    },
     "%lld jours": {
       "localizations": {
         "en": {
@@ -731,6 +741,16 @@
         }
       }
     },
+    "Demain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        }
+      }
+    },
     "Dentiste": {
       "localizations": {
         "en": {
@@ -827,6 +847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Incorrect email or password."
+          }
+        }
+      }
+    },
+    "En cours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
           }
         }
       }
@@ -2011,6 +2041,16 @@
         }
       }
     },
+    "Rien aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing today"
+          }
+        }
+      }
+    },
     "Rien ce jour-là.": {
       "localizations": {
         "en": {
@@ -2517,6 +2557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Types unavailable"
+          }
+        }
+      }
+    },
+    "Tâche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task"
           }
         }
       }

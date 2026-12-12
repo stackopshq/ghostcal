@@ -128,6 +128,11 @@ final class AgendaModele: ObservableObject {
             charge = true
             erreur = nil
             PublicationDuWidget.publier(l, periode: periode, calendriers: c, masques: masques)
+            if periode.contains(Date()), let bureau = session.bureau,
+                let taches = try? await bureau.taches(organisation: organisation)
+            {
+                PublicationDuWidget.publierLesTaches(taches)
+            }
         } catch is CancellationError {
         } catch {
             if (error as? URLError)?.code == .cancelled { return }

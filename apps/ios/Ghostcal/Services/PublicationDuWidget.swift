@@ -36,13 +36,14 @@ enum PublicationDuWidget {
     static func publier(
         _ lignes: [LigneDAgenda], periode: DateInterval, calendriers: [Calendrier], masques: Set<String>
     ) {
-        guard let a = apercu(
+        guard var a = apercu(
             lignes, periode: periode, calendriers: calendriers, masques: masques, titres: titresVisibles)
         else { return }
+        // Les tâches arrivent par leur propre chemin : on garde celles déjà déposées.
+        let avant = DepotDuWidget.lire()
+        if avant?.titresVisibles == a.titresVisibles { a.taches = avant?.taches }
         // Rien de neuf : pas de rafraîchissement, dont iOS limite le nombre par jour.
-        if let avant = DepotDuWidget.lire(), avant.lignes == a.lignes,
-            avant.titresVisibles == a.titresVisibles
-        { return }
+        if let avant, avant.lignes == a.lignes, avant.titresVisibles == a.titresVisibles { return }
         DepotDuWidget.ecrire(a)
         WidgetCenter.shared.reloadTimelines(ofKind: DepotDuWidget.genre)
     }
@@ -55,7 +56,37 @@ enum PublicationDuWidget {
             genere: a.genere, titresVisibles: false,
             lignes: a.lignes.map {
                 .init(debut: $0.debut, fin: $0.fin, journeeEntiere: $0.journeeEntiere, titre: nil, couleur: $0.couleur)
-            }))
+            },
+            taches: a.taches?.map { .init(echeance: $0.echeance, titre: nil) }))
+        WidgetCenter.shared.reloadTimelines(ofKind: DepotDuWidget.genre)
+    }
+
+    /// Les tâches à montrer : à faire, avec une échéance avant la fin de l'horizon (celles
+    /// en retard comprises, le widget les met à aujourd'hui), la plus proche d'abord.
+    static func tachesDuWidget(
+        _ taches: [Tache], titres: Bool, maintenant: Date = Date(), calendrier: Calendar = .current
+    ) -> [ApercuDuWidget.TacheDuWidget] {
+        let debut = calendrier.startOfDay(for: maintenant)
+        guard let fin = calendrier.date(byAdding: .day, value: DepotDuWidget.horizon, to: debut) else { return [] }
+        return taches
+            .compactMap { t -> (Date, Tache)? in
+                guard !t.faite, let e = t.echeance, e < fin else { return nil }
+                return (e, t)
+            }
+            .sorted { $0.0 < $1.0 }
+            .prefix(20)
+            .map { .init(echeance: $0.0, titre: titres ? $0.1.libelle : nil) }
+    }
+
+    /// Dépose les tâches à côté des lignes déjà là. Sans aperçu de l'agenda, attend le
+    /// prochain chargement : un widget de tâches sans agenda n'aurait pas de sens.
+    static func publierLesTaches(_ taches: [Tache]) {
+        guard var a = DepotDuWidget.lire() else { return }
+        // Des titres seulement si le dépôt en porte déjà et que le réglage le veut encore.
+        let nouvelles = tachesDuWidget(taches, titres: a.titresVisibles && titresVisibles)
+        guard a.taches != nouvelles else { return }
+        a.taches = nouvelles
+        DepotDuWidget.ecrire(a)
         WidgetCenter.shared.reloadTimelines(ofKind: DepotDuWidget.genre)
     }
 

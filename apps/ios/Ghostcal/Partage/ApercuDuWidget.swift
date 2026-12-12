@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Ce que l'application laisse au widget : les prochains jours, déjà déchiffrés.
 ///
@@ -21,9 +22,25 @@ struct ApercuDuWidget: Codable, Equatable, Sendable {
         let couleur: String
     }
 
+    /// Une tâche à faire avec une échéance dans les prochains jours, ou en retard.
+    struct TacheDuWidget: Codable, Equatable, Sendable {
+        let echeance: Date
+        /// `nil` quand les titres sont masqués.
+        let titre: String?
+    }
+
     let genere: Date
     let titresVisibles: Bool
     let lignes: [Ligne]
+    /// Facultatif : les dépôts d'avant les tâches n'en ont pas.
+    var taches: [TacheDuWidget]?
+
+    init(genere: Date, titresVisibles: Bool, lignes: [Ligne], taches: [TacheDuWidget]? = nil) {
+        self.genere = genere
+        self.titresVisibles = titresVisibles
+        self.lignes = lignes
+        self.taches = taches
+    }
 
     /// Les lignes encore utiles à `instant`, dans l'ordre d'affichage.
     func aVenir(depuis instant: Date) -> [Ligne] {
@@ -38,39 +55,86 @@ struct ApercuDuWidget: Codable, Equatable, Sendable {
     }
 }
 
-/// Le dépôt partagé entre l'application et le widget.
+/// Le dépôt partagé entre l'application et le widget : une entrée du trousseau, dans un
+/// groupe que les deux cibles déclarent (`keychain-access-groups`).
+///
+/// Pas un groupe d'applications : il faut le créer à la main dans le portail Apple, ce que
+/// la signature automatique ne fait pas (premier envoi TestFlight, 2026-12-12). Le
+/// trousseau partagé, lui, est couvert par tout profil de l'équipe. `AfterFirstUnlock` :
+/// le widget se dessine écran verrouillé, comme le fichier protégé d'avant, et rien ne
+/// part dans une sauvegarde ni vers un autre appareil.
 enum DepotDuWidget {
-    static let groupe = "group.ch.stackops.ghostcal"
     /// Le genre du widget, pour en demander le rafraîchissement.
     static let genre = "ch.stackops.ghostcal.agenda"
     /// Jours déposés à partir d'aujourd'hui.
     static let horizon = 7
 
-    private static var fichier: URL? {
-        FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: groupe)?
-            .appendingPathComponent("apercu.json")
+    private static let service = "ch.stackops.ghostcal.widget"
+    private static let compte = "apercu"
+
+    /// `EQUIPE.ch.stackops.ghostcal.partage`. Le préfixe d'équipe n'est pas connu du code :
+    /// on le lit sur une entrée posée dans le groupe par défaut de la cible.
+    private static let groupe: String? = {
+        let base: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "prefixe",
+        ]
+        var requete = base
+        requete[kSecReturnAttributes as String] = true
+        var resultat: AnyObject?
+        if SecItemCopyMatching(requete as CFDictionary, &resultat) == errSecItemNotFound {
+            var ajout = base
+            ajout[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(ajout as CFDictionary, nil)
+            SecItemCopyMatching(requete as CFDictionary, &resultat)
+        }
+        guard let attributs = resultat as? [String: Any],
+            let groupe = attributs[kSecAttrAccessGroup as String] as? String,
+            let point = groupe.firstIndex(of: ".")
+        else { return nil }
+        return String(groupe[...point]) + "ch.stackops.ghostcal.partage"
+    }()
+
+    private static var requete: [String: Any]? {
+        guard let groupe else { return nil }
+        return [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: compte,
+            kSecAttrAccessGroup as String: groupe,
+        ]
     }
 
     static func lire() -> ApercuDuWidget? {
-        guard let fichier, let donnees = try? Data(contentsOf: fichier) else { return nil }
+        guard var r = requete else { return nil }
+        r[kSecReturnData as String] = true
+        r[kSecMatchLimit as String] = kSecMatchLimitOne
+        var resultat: AnyObject?
+        guard SecItemCopyMatching(r as CFDictionary, &resultat) == errSecSuccess,
+            let donnees = resultat as? Data
+        else { return nil }
         let d = JSONDecoder()
         d.dateDecodingStrategy = .secondsSince1970
         return try? d.decode(ApercuDuWidget.self, from: donnees)
     }
 
-    /// Sans groupe d'applications (build non signé des tests), ne fait rien.
     static func ecrire(_ apercu: ApercuDuWidget) {
-        guard let fichier else { return }
+        guard let r = requete else { return }
         let e = JSONEncoder()
         e.dateEncodingStrategy = .secondsSince1970
         guard let donnees = try? e.encode(apercu) else { return }
-        try? donnees.write(
-            to: fichier, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        let maj: [String: Any] = [kSecValueData as String: donnees]
+        if SecItemUpdate(r as CFDictionary, maj as CFDictionary) == errSecItemNotFound {
+            var ajout = r
+            ajout[kSecValueData as String] = donnees
+            ajout[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(ajout as CFDictionary, nil)
+        }
     }
 
     static func vider() {
-        guard let fichier else { return }
-        try? FileManager.default.removeItem(at: fichier)
+        guard let r = requete else { return }
+        SecItemDelete(r as CFDictionary)
     }
 }

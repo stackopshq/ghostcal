@@ -12,8 +12,11 @@
 #                      des builds Flutter (jusqu'à 16), qui partageaient ch.stackops.ghostcal.
 #   MARKETING_VERSION  facultatif : la version affichée, sinon celle de project.yml.
 #
-# Signature automatique (-allowProvisioningUpdates avec la clé) : le premier envoi crée
-# l'identifiant du widget et le groupe d'applications group.ch.stackops.ghostcal.
+# Puis le build est mis en test (testflight.py) : groupes internes, et externes après la
+# revue bêta d'Apple.
+#
+# Signature automatique (-allowProvisioningUpdates avec la clé) : le premier envoi a créé
+# l'identifiant du widget et ses profils.
 set -euo pipefail
 
 PRODUIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -83,4 +86,7 @@ xcodebuild -exportArchive \
   -exportOptionsPlist Release/ExportOptions.plist \
   "${AUTH[@]}" >Release/export.log 2>&1 || { grep -E "error|Error" Release/export.log | head -40; exit 1; }
 tail -5 Release/export.log
-echo "== build $BUILD_NUMBER envoyé ; TestFlight l'affiche une fois traité par Apple."
+echo "== build $BUILD_NUMBER envoyé"
+
+# En test : les groupes de testeurs le reçoivent dès qu'Apple l'a traité (tools/ios/testflight.py).
+python3 "$PRODUIT/tools/ios/testflight.py" "$BUILD_NUMBER"

@@ -67,16 +67,18 @@ Ce qui saccadait dans l'application Flutter, et ce qui le remplace ici :
 `GhostcalWidget` affiche les prochains rendez-vous sur l'écran d'accueil (petit, moyen,
 grand) et l'écran verrouillé (rectangulaire, en ligne). Il ne déchiffre rien : la clé du
 coffre ne vit qu'en mémoire dans l'application. À chaque chargement de l'agenda,
-l'application dépose les sept prochains jours dans le groupe `group.ch.stackops.ghostcal`
-(`Ghostcal/Partage/ApercuDuWidget.swift`), protégé par iOS jusqu'au premier
-déverrouillage et effacé à la déconnexion.
+l'application dépose les sept prochains jours, et les tâches qui tombent dedans, dans une
+entrée du trousseau partagée avec le widget (groupe `ch.stackops.ghostcal.partage`,
+`Ghostcal/Partage/ApercuDuWidget.swift`), lisible dès le premier déverrouillage de
+l'appareil, jamais sauvegardée, effacée à la déconnexion.
 
 Les titres n'y vont que si « Titres dans le widget » est activé dans les Réglages, coupé
 par défaut : sans lui, le widget montre des créneaux « Occupé ». Couper l'interrupteur
 retire les titres du dépôt tout de suite.
 
-Le groupe d'applications doit exister sur le compte Apple : la signature automatique le
-crée avec `-allowProvisioningUpdates`.
+Pas de groupe d'applications : la signature automatique ne le crée pas (premier envoi
+TestFlight, 2026-12-12), alors que le trousseau partagé est couvert par tout profil de
+l'équipe.
 
 ## Où on en est
 

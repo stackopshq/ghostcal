@@ -269,7 +269,8 @@ ios-testflight:
       allow_failure: true
     - when: never
   needs: []
-  timeout: 45m
+  # The archive, the upload, then Apple's processing before the build goes to testers.
+  timeout: 90m
   # Never cut by a newer pipeline: an upload half sent is worse than a late one.
   interruptible: false
   script:
@@ -280,6 +281,24 @@ ios-testflight:
       - apps/ios/Release/archive.log
       - apps/ios/Release/export.log
     expire_in: 30 days
+
+# A build already on TestFlight into the testers' groups (tools/ios/testflight.py), by hand
+# from main: the last one uploaded, or BUILD=<number>. ios-testflight does it by itself.
+ios-testeurs:
+  stage: publish
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - when: never
+  needs: []
+  tags: [macos]
+  timeout: 60m
+  interruptible: false
+  script:
+    - . tools/ios/asc-key.sh && python3 tools/ios/testflight.py "${BUILD:-}"
 
 # The suite's brand charter, measured on ghostcal only (BRAND_SCAN_ONLY): the
 # whole fleet is ghostsuite's daily job, and an MR here must not turn red on

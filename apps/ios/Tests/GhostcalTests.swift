@@ -423,3 +423,34 @@ final class EtapeTroisTests: XCTestCase {
         XCTAssertEqual(jours, [d(3), d(4), d(10)])
     }
 }
+
+final class TachesDuWidgetTests: XCTestCase {
+    func testChoixEtTitres() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Zurich")!
+        let maintenant = cal.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 19))!
+        func t(_ id: String, jours: Int?, faite: Bool = false) -> Tache {
+            Tache(
+                id: id, provenance: .dechiffre, titre: id, notes: nil,
+                echeance: jours.map { maintenant.addingTimeInterval(Double($0) * 86_400) }, faite: faite,
+                creee: maintenant, rappelMinutes: nil)
+        }
+        let taches = [
+            t("loin", jours: 9), t("sans", jours: nil), t("faite", jours: 1, faite: true),
+            t("demain", jours: 1), t("retard", jours: -2),
+        ]
+        let avec = PublicationDuWidget.tachesDuWidget(taches, titres: true, maintenant: maintenant, calendrier: cal)
+        XCTAssertEqual(avec.map(\.titre), ["retard", "demain"])
+        let sans = PublicationDuWidget.tachesDuWidget(taches, titres: false, maintenant: maintenant, calendrier: cal)
+        XCTAssertEqual(sans.map(\.titre), [nil, nil])
+    }
+
+    /// Un dépôt d'avant les tâches se relit toujours.
+    func testAncienDepot() throws {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .secondsSince1970
+        let a = try d.decode(
+            ApercuDuWidget.self, from: Data(#"{"genere": 0, "titresVisibles": false, "lignes": []}"#.utf8))
+        XCTAssertNil(a.taches)
+    }
+}
