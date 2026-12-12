@@ -208,3 +208,173 @@ final class WidgetTests: XCTestCase {
             calendrier: cal))
     }
 }
+
+/// Les cas de `test/saisie_rapide_test.dart`, à l'identique : les deux clients doivent
+/// comprendre la même phrase de la même façon.
+final class SaisieRapideTests: XCTestCase {
+    private let cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Zurich")!
+        return c
+    }()
+    // Mercredi 14 octobre 2026, 09:00.
+    private var ref: Date { d(2026, 10, 14, 9) }
+
+    private func d(_ a: Int, _ m: Int, _ j: Int, _ h: Int = 0, _ mi: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: a, month: m, day: j, hour: h, minute: mi))!
+    }
+    private func a(_ s: String) -> ResultatDeSaisie { SaisieRapide.analyser(s, maintenant: ref, calendrier: cal) }
+
+    func testTitreDemainHeureEtLieu() {
+        let r = a("Déjeuner avec Camille demain 12h30 au Café du Marché")
+        XCTAssertEqual(r.titre, "Déjeuner avec Camille")
+        XCTAssertEqual(r.debut, d(2026, 10, 15, 12, 30))
+        XCTAssertEqual(r.fin, d(2026, 10, 15, 13, 30))
+        XCTAssertEqual(r.lieu, "Café du Marché")
+    }
+
+    func testJourDeSemaineEtPlage() {
+        let r = a("Revue de sprint vendredi 14h-15h30")
+        XCTAssertEqual(r.titre, "Revue de sprint")
+        XCTAssertEqual(r.debut, d(2026, 10, 16, 14))
+        XCTAssertEqual(r.fin, d(2026, 10, 16, 15, 30))
+    }
+
+    func testDateExpliciteEtDuree() {
+        let r = a("Atelier le 3 novembre à 9h pendant 2h")
+        XCTAssertEqual(r.titre, "Atelier")
+        XCTAssertEqual(r.debut, d(2026, 11, 3, 9))
+        XCTAssertEqual(r.fin, d(2026, 11, 3, 11))
+    }
+
+    func testDateSansHeureJourneeEntiere() {
+        let r = a("Congé 23/12")
+        XCTAssertEqual(r.titre, "Congé")
+        XCTAssertTrue(r.journeeEntiere)
+        XCTAssertEqual(r.debut, d(2026, 12, 23))
+    }
+
+    func testMidi() { XCTAssertEqual(a("Déjeuner demain midi").debut, d(2026, 10, 15, 12)) }
+
+    func testMemeJourSemaineProchaine() { XCTAssertEqual(a("Point mercredi 10h").debut, d(2026, 10, 21, 10)) }
+
+    func testAnglaisPmEtDuree() {
+        let r = a("Call with Sam friday 2pm for 1h")
+        XCTAssertEqual(r.titre, "Call with Sam")
+        XCTAssertEqual(r.debut, d(2026, 10, 16, 14))
+        XCTAssertEqual(r.fin, d(2026, 10, 16, 15))
+    }
+
+    func testMoisDAbordEtLieu() {
+        let r = a("Dentist Oct 20 at 4:30pm at City Clinic")
+        XCTAssertEqual(r.titre, "Dentist")
+        XCTAssertEqual(r.debut, d(2026, 10, 20, 16, 30))
+        XCTAssertEqual(r.lieu, "City Clinic")
+    }
+
+    func testMinutes() {
+        let r = a("Standup tomorrow 9:15am 15 min")
+        XCTAssertEqual(r.debut, d(2026, 10, 15, 9, 15))
+        XCTAssertEqual(r.fin, d(2026, 10, 15, 9, 30))
+    }
+
+    func testHeurePasseeDemain() { XCTAssertEqual(a("Appel 8h").debut, d(2026, 10, 15, 8)) }
+
+    func testTexteSeul() {
+        let r = a("Idée de cadeau")
+        XCTAssertEqual(r.titre, "Idée de cadeau")
+        XCTAssertNil(r.debut)
+    }
+
+    func testDatePasseeAnneeProchaine() { XCTAssertEqual(a("Anniversaire 5 mars").debut, d(2027, 3, 5)) }
+}
+
+final class BureauTests: XCTestCase {
+    private func ligne(_ titre: String, lieu: String? = nil) -> LigneDAgenda {
+        LigneDAgenda(
+            id: titre, evenement: nil, debut: Date(), fin: Date(), journeeEntiere: false, lectureSeule: false,
+            provenance: .dechiffre, titre: titre, lieu: lieu, source: "ghostcal", calendrier: nil, invite: nil)
+    }
+
+    func testRechercheSansAccentsNiCasse() {
+        XCTAssertTrue(Recherche.correspond(ligne("Réunion d'équipe", lieu: "Genève"), "reunion geneve"))
+        XCTAssertTrue(Recherche.correspond(ligne("Cœur de projet"), "coeur"))
+        XCTAssertFalse(Recherche.correspond(ligne("Dentiste"), "dentiste lundi"))
+        XCTAssertFalse(Recherche.correspond(ligne("Dentiste"), "   "))
+    }
+
+    func testOrdreDesTaches() {
+        func t(_ id: String, faite: Bool = false, echeance: Double? = nil, creee: Double = 0) -> Tache {
+            Tache(
+                id: id, provenance: .dechiffre, titre: id, notes: nil,
+                echeance: echeance.map(Date.init(timeIntervalSince1970:)), faite: faite,
+                creee: Date(timeIntervalSince1970: creee), rappelMinutes: nil)
+        }
+        let ordre = Tache.ordonner([
+            t("faite", faite: true, echeance: 1), t("sans-ancienne", creee: 1), t("tard", echeance: 200),
+            t("tot", echeance: 100), t("sans-recente", creee: 5),
+        ]).map(\.id)
+        XCTAssertEqual(ordre, ["tot", "tard", "sans-recente", "sans-ancienne", "faite"])
+    }
+
+    func testContenuDeTacheAllerRetour() throws {
+        let c = ContenuDeTache(title: "Rappeler Léa", notes: "avant midi")
+        XCTAssertEqual(ContenuDeTache.depuis(c.json.encoder()), c)
+    }
+
+    func testDetailDeSondage() throws {
+        let j = try JSONValue.decoder(Data("""
+            {"id": 7, "slug": "abc", "title": "Atelier", "duration_min": 45, "status": "open",
+             "finalized_option_id": null,
+             "options": [{"id": "o1", "start_at": "2026-12-14T09:00:00Z", "end_at": "2026-12-14T09:45:00Z", "votes": 3},
+                         {"id": "o2", "start_at": "2026-12-15T09:00:00Z", "end_at": "2026-12-15T09:45:00Z", "votes": 1}],
+             "voters": [{"name": "Sam", "email": "sam@exemple.ch", "option_ids": ["o1", "o2"]}]}
+            """.utf8))
+        let s = DetailDeSondage(j)
+        XCTAssertEqual(s.id, "7")
+        XCTAssertTrue(s.ouvert)
+        XCTAssertNil(s.optionRetenue)
+        XCTAssertEqual(s.options.map(\.votes), [3, 1])
+        XCTAssertEqual(s.maximumDeVotes, 3)
+        XCTAssertEqual(s.votants.first?.options, ["o1", "o2"])
+        XCTAssertEqual(
+            Bureau.lienDuSondage(s, site: URL(string: "https://cal.exemple.ch")!).absoluteString,
+            "https://cal.exemple.ch/poll/abc")
+    }
+
+    func testHoraire() throws {
+        let j = try JSONValue.decoder(Data("""
+            {"id": "h1", "name": "Bureau", "timezone": "Europe/Zurich",
+             "rules": [{"weekday": 0, "start": "09:00", "end": "12:30"}, {"weekday": 4, "start": "14:00:00", "end": "17:00:00"}]}
+            """.utf8))
+        let h = Horaire(j)
+        XCTAssertEqual(h.regles, [
+            RegleDHoraire(jour: 0, debut: 540, fin: 750), RegleDHoraire(jour: 4, debut: 840, fin: 1020),
+        ])
+        XCTAssertEqual(h.regles[0].json["end"]?.texte, "12:30")
+    }
+
+    func testQuestionSansOptionsHorsChoix() {
+        var q = QuestionDuType(rang: 2)
+        XCTAssertTrue(q.id.hasPrefix("q2_"))
+        q.libelle = "Sujet"
+        q.options = ["a"]
+        XCTAssertNil(q.json["options"])
+        q.type = "select"
+        XCTAssertEqual(q.json["options"], .liste(["a"]))
+    }
+
+    func testRacineEtBase64URL() {
+        XCTAssertEqual(
+            Bureau.racine(de: URL(string: "https://cal.exemple.ch:8443/api/")!).absoluteString,
+            "https://cal.exemple.ch:8443")
+        XCTAssertEqual(Bureau.base64URLSansRemplissage(Data([0xfb, 0xff, 0xfe])), "-__-")
+    }
+
+    func testMembresEtRoles() throws {
+        let j = try JSONValue.decoder(Data(#"{"user_id": 3, "name": "", "email": "a@b.ch", "role": "owner"}"#.utf8))
+        let m = Membre(j)
+        XCTAssertEqual(m.id, "3")
+        XCTAssertEqual(m.role, "owner")
+    }
+}

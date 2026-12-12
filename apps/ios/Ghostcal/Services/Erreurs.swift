@@ -42,6 +42,8 @@ func lisible(_ e: Error, connexion: Bool = false) -> String {
             return a.message.isEmpty
                 ? String(localized: "Le serveur a refusé la demande (\(a.statut)).") : a.message
         }
+    case let l as LocalizedError where l.errorDescription != nil:
+        return l.errorDescription!
     default:
         return String(localized: "Une erreur inattendue est survenue.")
     }
