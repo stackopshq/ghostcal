@@ -190,36 +190,15 @@ mobile:
       echo "NOTE: $n integration test(s) need a real device and do not run here."
 
 # The native iOS app (apps/ios, SwiftUI), which replaces the Flutter one on iPhone and
-# iPad. Xcode exists only on macOS, so the job needs the runner tagged `macos` and is
-# created only when MACOS_RUNNER is "true": a tagged job without a runner would stay
-# pending forever and leave the MR without a verdict. `ios-gate` says out loud which
-# way the switch is set.
-ios-gate:
-  stage: verify
-  image: docker.io/library/alpine:3.22
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-      when: never
-    - if: $CI_COMMIT_TAG =~ /^mobile-v/
-      when: never
-    - when: on_success
-  script:
-    - |
-      echo "MACOS_RUNNER = \"${MACOS_RUNNER:-}\""
-      if [ "${MACOS_RUNNER:-}" = "true" ]; then
-        echo "The iOS job is enabled and goes to a runner tagged \"macos\"."
-      else
-        echo "The iOS app is NOT being built: CI/CD > Variables, MACOS_RUNNER = true."
-      fi
-
+# iPad. Xcode exists only on macOS: the Mac runner (tag `macos`) is registered on the
+# stackopsplatform group, so every project under it has one and no MACOS_RUNNER switch
+# is needed here, unlike GhostPass or Le Terrier.
 ios:
   stage: verify
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - if: $CI_COMMIT_TAG =~ /^mobile-v/
-      when: never
-    - if: $MACOS_RUNNER != "true"
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:

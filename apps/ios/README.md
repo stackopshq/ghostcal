@@ -28,7 +28,7 @@ tools/ios/run-ios-tests.sh            # cœur, projet, compilation, tests unitai
 SKIP_CORE=1 tools/ios/run-ios-tests.sh
 ```
 
-En CI, le job `ios` part sur le Mac (étiquette `macos`) quand `MACOS_RUNNER` vaut `true`.
+En CI, le job `ios` part sur le Mac (étiquette `macos`), rattaché au groupe stackopsplatform.
 `CoeurTests` scelle et ouvre pour de vrai par le cœur Rust : c'est lui qui dit que la
 liaison tient.
 
