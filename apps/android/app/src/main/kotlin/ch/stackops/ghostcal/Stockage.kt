@@ -77,6 +77,10 @@ class Preferences(contexte: Context) {
     fun poserLAvance(i: Int, minutes: Int) = p.edit { putInt("rappels.avance$i", minutes) }
 
     val avancesChoisies get() = Rappels.avancesChoisies(nombreDeRappels, (0..2).map { avance(it) })
+    /** Titres dans le widget : coupé par défaut, comme sur iOS. */
+    var titresDuWidget: Boolean
+        get() = p.getBoolean("widget.titres", false)
+        set(v) = p.edit { putBoolean("widget.titres", v) }
     var biometrie: Boolean
         get() = p.getBoolean("biometrie", false)
         set(v) = p.edit { putBoolean("biometrie", v) }

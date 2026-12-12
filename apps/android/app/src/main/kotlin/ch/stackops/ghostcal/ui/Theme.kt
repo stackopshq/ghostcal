@@ -21,7 +21,7 @@ val CyanGhost = Color(0xFF00F0FF)
 /** Le « maintenant » : la ligne rouge de l'heure courante et le jour d'aujourd'hui. */
 val Maintenant = Color(0xFFFF4D6D)
 
-private val Clair = lightColorScheme(
+val SchemaClair = lightColorScheme(
     primary = Color(0xFF006970), onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF00F0FF), onPrimaryContainer = Color(0xFF00363A),
     inversePrimary = Color(0xFF00DBE9),
@@ -43,7 +43,7 @@ private val Clair = lightColorScheme(
     surfaceContainerHighest = Color(0xFFDCE4E5),
 )
 
-private val Sombre = darkColorScheme(
+val SchemaSombre = darkColorScheme(
     primary = Color(0xFF00F0FF), onPrimary = Color(0xFF00363A),
     primaryContainer = Color(0xFF004F54), onPrimaryContainer = Color(0xFFDBFCFF),
     inversePrimary = Color(0xFF006970),
@@ -76,7 +76,7 @@ fun ThemeGhostcal(apparence: Apparence = Apparence.SYSTEME, contenu: @Composable
     }
     // La typographie par défaut de M3 (Roboto, échelle du guide) : aucune police à
     // embarquer, et les tailles suivent le réglage d'accessibilité du téléphone.
-    MaterialTheme(colorScheme = if (sombre) Sombre else Clair, content = contenu)
+    MaterialTheme(colorScheme = if (sombre) SchemaSombre else SchemaClair, content = contenu)
 }
 
 /** La couleur d'un calendrier, `#RRGGBB` comme le serveur l'écrit. */

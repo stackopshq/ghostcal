@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import ch.stackops.ghostcal.Modele
 import ch.stackops.ghostcal.PlanificateurDeRappels
 import ch.stackops.ghostcal.R
+import ch.stackops.ghostcal.widget.DepotDuWidget
+import kotlinx.coroutines.launch
 import ch.stackops.ghostcal.Rappels
 import ch.stackops.ghostcal.libelleDAvance
 
@@ -61,6 +63,8 @@ fun EcranDesReglages(m: Modele, apparence: Apparence, changerDApparence: (Appare
     val c = LocalContext.current
     val p = m.preferences
     var rappels by remember { mutableStateOf(p.rappelsActifs) }
+    var titresDuWidget by remember { mutableStateOf(p.titresDuWidget) }
+    val portee = androidx.compose.runtime.rememberCoroutineScope()
     var nombre by remember { mutableIntStateOf(p.nombreDeRappels) }
     var avances by remember { mutableStateOf((0..2).map { p.avancesChoisies.getOrNull(it) ?: p.avance(it) ?: Rappels.avancesParDefaut[it] }) }
     var empreinte by remember { mutableStateOf(p.biometrie && m.stockage.phraseScellee != null) }
@@ -148,6 +152,26 @@ fun EcranDesReglages(m: Modele, apparence: Apparence, changerDApparence: (Appare
                     }
                 }
             }
+
+            Section(stringResource(R.string.widget_nom))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.titres_dans_le_widget)) },
+                supportingContent = { Text(stringResource(R.string.titres_dans_le_widget_detail)) },
+                trailingContent = {
+                    Switch(titresDuWidget, { oui ->
+                        titresDuWidget = oui; p.titresDuWidget = oui
+                        // Coupé : les titres quittent le dépôt tout de suite, même si l'agenda
+                        // chargé ne couvre pas les prochains jours.
+                        if (!oui) DepotDuWidget.lire(c)?.let { a ->
+                            portee.launch {
+                                DepotDuWidget.ecrire(c, a.copy(titresVisibles = false,
+                                    lignes = a.lignes.map { it.copy(titre = null) }, taches = a.taches.map { it.copy(titre = null) }))
+                            }
+                        }
+                        m.publierLeWidget()
+                    })
+                },
+            )
 
             Section(stringResource(R.string.compte))
             ListItem(headlineContent = { Text(m.email) }, supportingContent = { Text(m.serveur) })

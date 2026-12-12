@@ -249,4 +249,12 @@
         <item quantity="one">%1$d slot chosen</item>
         <item quantity="other">%1$d slots chosen</item>
     </plurals>
+    <string name="widget_nom">Calendar</string>
+    <string name="widget_description">Your next days.</string>
+    <string name="widget_ouvrir">Open GhostCal to fill the widget.</string>
+    <string name="widget_rien_aujourdhui">Nothing today</string>
+    <string name="occupe">Busy</string>
+    <string name="tache">Task</string>
+    <string name="titres_dans_le_widget">Titles in the widget</string>
+    <string name="titres_dans_le_widget_detail">Without them, the widget shows busy slots: nothing about your appointments appears on the home screen.</string>
 </resources>

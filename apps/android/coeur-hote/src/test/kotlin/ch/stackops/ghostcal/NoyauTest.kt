@@ -297,3 +297,33 @@ class BureauTest {
         org.junit.Assert.assertEquals("https://x.ch/poll/abc", Bureau.lienDuSondage(s, "https://x.ch"))
     }
 }
+
+class ApercuDuWidgetTest {
+    private val zone = ZoneId.of("Europe/Zurich")
+    private fun at(j: Int, h: Int) = LocalDateTime.of(2026, 12, j, h, 0).atZone(zone).toInstant()
+    private fun ligne(titre: String, debut: Instant, fin: Instant, journee: Boolean = false) =
+        LigneDAgenda(titre, null, debut, fin, journee, false, ProvenanceDuTitre.DECHIFFRE, titre, null, "ghostcal", null, null)
+
+    private val maintenant = at(12, 10)
+    private val periode = at(1, 0) to at(31, 0)
+    private val lignes = listOf(
+        ligne("passe", at(12, 8), at(12, 9)), ligne("gouter", at(15, 15), at(15, 16)),
+        ligne("loin", at(25, 9), at(25, 10)), ligne("conge", at(12, 0), at(13, 0), journee = true),
+    )
+
+    @Test fun sansTitresParDefautEtSurLHorizon() {
+        val a = ApercuDuWidget.depuis(lignes, periode, emptyList(), emptySet(), false, { it.titre }, maintenant, zone)!!
+        assertEquals(2, a.lignes.size) // ni le passé, ni au-delà de 7 jours
+        assertTrue(a.lignes.all { it.titre == null })
+        val jours = a.parJour(maintenant, zone)
+        assertEquals(7, jours.size)
+        assertEquals(1, jours[0].second.size) // la journée entière d'aujourd'hui
+        assertEquals(1, jours[3].second.size) // le goûter du 15
+    }
+
+    @Test fun avecTitresEtPeriodeInsuffisante() {
+        val a = ApercuDuWidget.depuis(lignes, periode, emptyList(), emptySet(), true, { it.titre }, maintenant, zone)!!
+        assertEquals(listOf("conge", "gouter"), a.lignes.map { it.titre })
+        assertNull(ApercuDuWidget.depuis(lignes, at(1, 0) to at(14, 0), emptyList(), emptySet(), true, { it.titre }, maintenant, zone))
+    }
+}

@@ -251,4 +251,12 @@
         <item quantity="one">%1$d créneau choisi</item>
         <item quantity="other">%1$d créneaux choisis</item>
     </plurals>
+    <string name="widget_nom">Agenda</string>
+    <string name="widget_description">Vos prochains jours.</string>
+    <string name="widget_ouvrir">Ouvrez GhostCal pour remplir le widget.</string>
+    <string name="widget_rien_aujourdhui">Rien aujourd\'hui</string>
+    <string name="occupe">Occupé</string>
+    <string name="tache">Tâche</string>
+    <string name="titres_dans_le_widget">Titres dans le widget</string>
+    <string name="titres_dans_le_widget_detail">Sans eux, le widget montre des créneaux occupés : rien de vos rendez-vous ne s\'affiche sur l\'écran d\'accueil.</string>
 </resources>

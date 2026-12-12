@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import ch.stackops.ghostcal.widget.DepotDuWidget
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -153,6 +154,7 @@ class Modele(app: Application) : AndroidViewModel(app) {
         stockage.jetons = null
         oublierLaBiometrie()
         PlanificateurDeRappels.arreter(getApplication())
+        viewModelScope.launch { DepotDuWidget.vider(getApplication()) }
         lignes = emptyList(); calendriers = emptyList(); charge = false; periodeChargee = null
         etat = EtatDeSession.DEHORS
     }
@@ -215,6 +217,7 @@ class Modele(app: Application) : AndroidViewModel(app) {
     fun basculerLeMasque(id: String) {
         masques = if (id in masques) masques - id else masques + id
         preferences.masques = masques
+        publierLeWidget()
     }
 
     val visibles get() = if (masques.isEmpty()) lignes else lignes.filter { (it.calendrier ?: "") !in masques }
@@ -274,6 +277,36 @@ class Modele(app: Application) : AndroidViewModel(app) {
 
     fun invalider() { periodeChargee = null }
 
+    private var derniereLigneDuWidget: Pair<Instant, Instant>? = null
+
+    /** Dépose les prochains jours pour le widget ; garde les tâches déjà déposées. */
+    fun publierLeWidget(periode: Pair<Instant, Instant>? = derniereLigneDuWidget) {
+        val p = periode ?: return
+        derniereLigneDuWidget = p
+        val c: Application = getApplication()
+        val titres = preferences.titresDuWidget
+        val a = ApercuDuWidget.depuis(lignes, p, calendriers, masques, titres, { libelleSimple(c, it) }) ?: return
+        val avant = DepotDuWidget.lire(c)
+        viewModelScope.launch {
+            DepotDuWidget.ecrire(c, if (avant?.titresVisibles == titres) a.copy(taches = avant.taches) else a)
+        }
+    }
+
+    /** Dépose les tâches à côté des lignes. Sans aperçu de l'agenda, attend le prochain chargement. */
+    fun publierLesTaches(t: List<Tache>) {
+        val c: Application = getApplication()
+        val a = DepotDuWidget.lire(c) ?: return
+        val titres = a.titresVisibles && preferences.titresDuWidget
+        val nouvelles = ApercuDuWidget.taches(t, titres, { x ->
+            when {
+                x.provenance == ProvenanceDuTitre.ILLISIBLE -> c.getString(R.string.illisible)
+                x.titre.isEmpty() -> c.getString(R.string.sans_titre)
+                else -> x.titre
+            }
+        })
+        if (a.taches != nouvelles) viewModelScope.launch { DepotDuWidget.ecrire(c, a.copy(taches = nouvelles)) }
+    }
+
     private suspend fun charger(periode: Pair<LocalDate, LocalDate>) {
         val service = agenda ?: return
         val org = organisation ?: return
@@ -290,6 +323,7 @@ class Modele(app: Application) : AndroidViewModel(app) {
             if (preferences.rappelsActifs) {
                 PlanificateurDeRappels.replanifier(getApplication(), lues, preferences.avancesChoisies)
             }
+            publierLeWidget(Jours.instant(periode.first) to Jours.instant(periode.second))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -318,4 +352,10 @@ class Modele(app: Application) : AndroidViewModel(app) {
         return service.lignes(Jours.plus(maintenant, -d), Jours.plus(maintenant, d), org)
             .filter { (it.calendrier ?: "") !in masques && Recherche.correspond(it, requete) }
     }
+}
+
+fun libelleSimple(c: android.content.Context, l: LigneDAgenda): String = when (l.provenance) {
+    ProvenanceDuTitre.DECHIFFRE, ProvenanceDuTitre.EN_CLAIR -> l.titre
+    ProvenanceDuTitre.ILLISIBLE -> c.getString(R.string.illisible)
+    ProvenanceDuTitre.SANS_TITRE -> l.invite ?: c.getString(R.string.sans_titre)
 }

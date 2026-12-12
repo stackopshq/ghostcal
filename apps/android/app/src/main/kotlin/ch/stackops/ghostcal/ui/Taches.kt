@@ -60,7 +60,7 @@ import java.time.LocalTime
 fun EcranDesTaches(m: Modele, annoncer: (String) -> Unit) {
     val c = LocalContext.current
     val portee = rememberCoroutineScope()
-    val charge = rememberCharge(m.organisation) { m.bureau?.taches(m.organisation ?: "").orEmpty() }
+    val charge = rememberCharge(m.organisation) { m.bureau?.taches(m.organisation ?: "").orEmpty().also(m::publierLesTaches) }
     var edition by remember { mutableStateOf<Tache?>(null) }
     var nouvelle by remember { mutableStateOf(false) }
     val taches = charge.valeur.orEmpty()
