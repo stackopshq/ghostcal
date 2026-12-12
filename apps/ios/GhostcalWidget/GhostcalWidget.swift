@@ -160,19 +160,29 @@ private struct Vide: View {
 struct JourDuWidget: Identifiable {
     let jour: Date
     let lignes: [ApercuDuWidget.Ligne]
+    var taches: [ApercuDuWidget.TacheDuWidget] = []
     var id: Date { jour }
     var journees: [ApercuDuWidget.Ligne] { lignes.filter(\.journeeEntiere) }
     var horaires: [ApercuDuWidget.Ligne] { lignes.filter { !$0.journeeEntiere } }
 
-    static func ranger(_ lignes: [ApercuDuWidget.Ligne], instant: Date, calendrier: Calendar = .current)
-        -> [JourDuWidget]
-    {
+    /// Une tâche en retard compte pour aujourd'hui, comme dans Rappels.
+    static func ranger(
+        _ lignes: [ApercuDuWidget.Ligne], taches: [ApercuDuWidget.TacheDuWidget] = [], instant: Date,
+        calendrier: Calendar = .current
+    ) -> [JourDuWidget] {
         let aujourdhui = calendrier.startOfDay(for: instant)
         var parJour: [Date: [ApercuDuWidget.Ligne]] = [:]
+        var tachesParJour: [Date: [ApercuDuWidget.TacheDuWidget]] = [:]
         for l in lignes {
             parJour[max(calendrier.startOfDay(for: l.debut), aujourdhui), default: []].append(l)
         }
-        return parJour.keys.sorted().map { JourDuWidget(jour: $0, lignes: parJour[$0]!) }
+        for t in taches {
+            tachesParJour[max(calendrier.startOfDay(for: t.echeance), aujourdhui), default: []].append(t)
+        }
+        let jours = Set(parJour.keys).union(tachesParJour.keys)
+        return jours.sorted().map {
+            JourDuWidget(jour: $0, lignes: parJour[$0] ?? [], taches: tachesParJour[$0] ?? [])
+        }
     }
 }
 
@@ -182,7 +192,8 @@ private struct Moyen: View {
     let instant: Date
 
     var body: some View {
-        let jours = JourDuWidget.ranger(apercu.aVenir(depuis: instant), instant: instant)
+        let jours = JourDuWidget.ranger(
+            apercu.aVenir(depuis: instant), taches: apercu.taches ?? [], instant: instant)
         let cal = Calendar.current
         let aujourdhui = jours.first { cal.isDate($0.jour, inSameDayAs: instant) }
         let suivants = jours.filter { !cal.isDate($0.jour, inSameDayAs: instant) }
@@ -229,7 +240,8 @@ private struct Grand: View {
     let instant: Date
 
     var body: some View {
-        let jours = JourDuWidget.ranger(apercu.aVenir(depuis: instant), instant: instant)
+        let jours = JourDuWidget.ranger(
+            apercu.aVenir(depuis: instant), taches: apercu.taches ?? [], instant: instant)
         VStack(alignment: .leading, spacing: 8) {
             Entete(instant: instant)
             if jours.isEmpty {
@@ -269,7 +281,7 @@ private struct JoursSuivants: View {
         var resultat: [(JourDuWidget, Int)] = []
         for j in jours {
             guard reste >= 2 else { break }
-            let lignes = (j.journees.isEmpty ? 0 : 1) + j.horaires.count
+            let lignes = (j.journees.isEmpty ? 0 : 1) + j.horaires.count + j.taches.count
             let n = min(lignes, reste - 1)
             resultat.append((j, n))
             reste -= n + 1
@@ -294,7 +306,10 @@ private struct ContenuDuJour: View {
     var body: some View {
         let journees = jour.journees
         let horaires = jour.horaires
+        let taches = jour.taches
         let placesHoraires = max(0, places - (journees.isEmpty ? 0 : 1))
+        let placesTaches = max(0, placesHoraires - horaires.count)
+        let caches = max(0, horaires.count - placesHoraires) + max(0, taches.count - placesTaches)
         VStack(alignment: .leading, spacing: 3) {
             if !journees.isEmpty && places > 0 {
                 Journees(lignes: journees)
@@ -302,8 +317,11 @@ private struct ContenuDuJour: View {
             ForEach(Array(horaires.prefix(placesHoraires).enumerated()), id: \.offset) { _, l in
                 Pastille(ligne: l, instant: instant)
             }
-            if horaires.count > placesHoraires {
-                Text("+ \(horaires.count - placesHoraires)")
+            ForEach(Array(taches.prefix(placesTaches).enumerated()), id: \.offset) { _, t in
+                PastilleDeTache(tache: t, enRetard: t.echeance < Calendar.current.startOfDay(for: instant))
+            }
+            if caches > 0 {
+                Text("+ \(caches)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -363,6 +381,29 @@ private struct Pastille: View {
         .padding(.vertical, 3)
         .padding(.horizontal, 5)
         .background(couleur.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
+    }
+}
+
+/// Une tâche, un rond à cocher comme Rappels. Cocher se fait dans l'application : le
+/// widget n'a pas la clé pour réécrire le titre scellé.
+private struct PastilleDeTache: View {
+    let tache: ApercuDuWidget.TacheDuWidget
+    let enRetard: Bool
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .stroke(enRetard ? Color.red : Color.green, lineWidth: 1.5)
+                .frame(width: 11, height: 11)
+                .widgetAccentable()
+            Text(tache.titre ?? String(localized: "Tâche"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(tache.titre == nil ? .secondary : .primary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .background(Color.secondary.opacity(0.16), in: Capsule())
     }
 }
 

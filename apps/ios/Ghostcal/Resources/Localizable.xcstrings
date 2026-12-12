@@ -2561,6 +2561,16 @@
         }
       }
     },
+    "Tâche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task"
+          }
+        }
+      }
+    },
     "Tâche supprimée": {
       "localizations": {
         "en": {

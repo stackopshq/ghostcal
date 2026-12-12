@@ -21,9 +21,25 @@ struct ApercuDuWidget: Codable, Equatable, Sendable {
         let couleur: String
     }
 
+    /// Une tâche à faire avec une échéance dans les prochains jours, ou en retard.
+    struct TacheDuWidget: Codable, Equatable, Sendable {
+        let echeance: Date
+        /// `nil` quand les titres sont masqués.
+        let titre: String?
+    }
+
     let genere: Date
     let titresVisibles: Bool
     let lignes: [Ligne]
+    /// Facultatif : les dépôts d'avant les tâches n'en ont pas.
+    var taches: [TacheDuWidget]?
+
+    init(genere: Date, titresVisibles: Bool, lignes: [Ligne], taches: [TacheDuWidget]? = nil) {
+        self.genere = genere
+        self.titresVisibles = titresVisibles
+        self.lignes = lignes
+        self.taches = taches
+    }
 
     /// Les lignes encore utiles à `instant`, dans l'ordre d'affichage.
     func aVenir(depuis instant: Date) -> [Ligne] {

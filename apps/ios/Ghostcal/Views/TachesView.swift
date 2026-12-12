@@ -42,6 +42,9 @@ struct TachesView: View {
             EditeurDeTacheView(existante: e.tache) { Task { await charger() } }
         }
         .animation(.snappy, value: taches)
+        .onChange(of: taches) { _, nouvelles in
+            if let nouvelles { PublicationDuWidget.publierLesTaches(nouvelles) }
+        }
     }
 
     @ViewBuilder
