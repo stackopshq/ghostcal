@@ -101,7 +101,7 @@ private struct PetitMois: View {
 extension AgendaModele {
     /// Les jours où il se passe quelque chose, au début du jour. Une ligne de plusieurs jours
     /// marque chacun ; une fin à minuit ne marque pas le lendemain.
-    static func joursOccupes(_ lignes: [LigneDAgenda], calendrier: Calendar) -> Set<Date> {
+    nonisolated static func joursOccupes(_ lignes: [LigneDAgenda], calendrier: Calendar) -> Set<Date> {
         var jours = Set<Date>()
         for l in lignes {
             var jour = calendrier.startOfDay(for: l.debut)
