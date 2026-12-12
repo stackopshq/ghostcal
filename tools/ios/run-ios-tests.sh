@@ -45,7 +45,9 @@ xcodebuild test \
   -destination "platform=iOS Simulator,name=$SIMULATEUR" \
   -resultBundlePath TestResults/Ghostcal.xcresult \
   -derivedDataPath .build/DerivedData \
-  CODE_SIGNING_ALLOWED=NO \
+  `# Signature ad hoc (« Sign to Run Locally ») : sans aucune signature, le simulateur` \
+  `# refuse de lancer une application qui embarque une extension et des droits.` \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
   >TestResults/xcodebuild.log 2>&1 || statut=$?
 # Le journal complet est long : n'en montrer que les erreurs et le bilan des tests.
 grep -E "error:|warning: .*/Ghostcal/|Test Suite .*(passed|failed)|Executed|\*\* " \
