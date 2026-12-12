@@ -205,6 +205,7 @@ ios:
         - apps/ios/**/*
         - tools/ios/build-xcframework.sh
         - tools/ios/run-ios-tests.sh
+        - tools/ios/mac-lock.sh
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never

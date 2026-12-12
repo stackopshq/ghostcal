@@ -11,6 +11,11 @@ set -euo pipefail
 PRODUIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 IOS="$PRODUIT/apps/ios"
 
+# One build at a time on the shared Mac (GhostPass, Le Terrier, Domokit): the lock is
+# held from here to the end of the script, the core's cargo build included.
+# shellcheck source=mac-lock.sh
+. "$PRODUIT/tools/ios/mac-lock.sh"
+
 if [[ "${SKIP_CORE:-}" != "1" ]]; then
   "$PRODUIT/tools/ios/build-xcframework.sh"
 fi
@@ -39,6 +44,7 @@ xcodebuild test \
   -scheme Ghostcal \
   -destination "platform=iOS Simulator,name=$SIMULATEUR" \
   -resultBundlePath TestResults/Ghostcal.xcresult \
+  -derivedDataPath .build/DerivedData \
   CODE_SIGNING_ALLOWED=NO \
   >TestResults/xcodebuild.log 2>&1 || statut=$?
 # Le journal complet est long : n'en montrer que les erreurs et le bilan des tests.
