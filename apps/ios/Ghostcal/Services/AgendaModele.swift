@@ -155,6 +155,18 @@ final class AgendaModele: ObservableObject {
         return DateInterval(start: debut, end: fin)
     }
 
+    #if DEBUG
+    /// Pour les captures d'écran des tests : des lignes posées sans serveur, la période
+    /// tenue pour chargée.
+    func injecter(_ lignes: [LigneDAgenda], calendriers: [Calendrier]) {
+        self.lignes = lignes
+        self.calendriers = calendriers
+        charge = true
+        periodeChargee = periodeAutour(date)
+        organisationChargee = nil
+    }
+    #endif
+
     /// Oublie la période chargée : la prochaine lecture repart du serveur.
     func invalider() { periodeChargee = nil }
 }

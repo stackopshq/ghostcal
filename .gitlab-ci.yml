@@ -254,6 +254,7 @@ ios:
     when: always
     paths:
       - apps/ios/TestResults/xcodebuild.log
+      - apps/ios/TestResults/captures
     expire_in: 7 days
 
 # TestFlight, after Le Terrier's ios-testflight: by hand from main. A build sent to Apple is seen by the testers and takes a number never
