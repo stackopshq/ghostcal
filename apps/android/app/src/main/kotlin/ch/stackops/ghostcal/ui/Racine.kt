@@ -8,6 +8,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.HowToVote
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +64,18 @@ interface Empreinte {
 
 private enum class Destination(val nom: Int, val icone: ImageVector) {
     AGENDA(R.string.agenda, Icons.Filled.CalendarMonth),
+    TACHES(R.string.taches, Icons.Filled.Checklist),
+    REUNIONS(R.string.reunions, Icons.Filled.Groups),
+    PLUS(R.string.plus, Icons.Filled.MoreHoriz),
+}
+
+/** Les écrans du menu Plus, comme sur iOS. */
+private enum class SousPage(val nom: Int, val icone: ImageVector) {
+    SONDAGES(R.string.sondages, Icons.Filled.HowToVote),
+    TYPES(R.string.types_de_rendez_vous, Icons.Filled.EventAvailable),
+    DISPONIBILITES(R.string.disponibilites, Icons.Filled.Schedule),
+    EQUIPE(R.string.equipe, Icons.Filled.Group),
+    PROFIL(R.string.profil, Icons.Filled.AccountCircle),
     REGLAGES(R.string.reglages, Icons.Filled.Settings),
 }
 
@@ -70,6 +96,7 @@ fun Racine(m: Modele, empreinte: Empreinte, apparence: Apparence, changerDAppare
 @Composable
 private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, changerDApparence: (Apparence) -> Unit) {
     var ici by rememberSaveable { mutableStateOf(Destination.AGENDA) }
+    var sousPage by rememberSaveable { mutableStateOf<SousPage?>(null) }
     val annonces = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
     val annoncer: (String) -> Unit = { t -> portee.launch { annonces.showSnackbar(t) } }
@@ -81,9 +108,22 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
         androidx.compose.foundation.layout.Box(mod) {
             when (ici) {
                 Destination.AGENDA -> EcranAgenda(m, annoncer)
-                Destination.REGLAGES -> EcranDesReglages(
-                    m, apparence, changerDApparence, if (activer != null) ({ demanderLaPhrase = true }) else null,
-                )
+                Destination.TACHES -> EcranDesTaches(m, annoncer)
+                Destination.REUNIONS -> EcranDesReunions(m, annoncer)
+                Destination.PLUS -> {
+                    val retour = { sousPage = null }
+                    when (sousPage) {
+                        null -> EcranPlus { sousPage = it }
+                        SousPage.SONDAGES -> EcranDesSondages(m, annoncer, retour)
+                        SousPage.TYPES -> EcranDesTypes(m, annoncer, retour)
+                        SousPage.DISPONIBILITES -> EcranDesHoraires(m, annoncer, retour)
+                        SousPage.EQUIPE -> EcranDeLEquipe(m, annoncer, retour)
+                        SousPage.PROFIL -> EcranDuProfil(m, annoncer, retour)
+                        SousPage.REGLAGES -> EcranDesReglages(
+                            m, apparence, changerDApparence, if (activer != null) ({ demanderLaPhrase = true }) else null, retour,
+                        )
+                    }
+                }
             }
         }
     }
@@ -93,7 +133,7 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
         bottomBar = {
             if (!large) NavigationBar {
                 for (d in Destination.entries) {
-                    NavigationBarItem(ici == d, { ici = d }, { Icon(d.icone, null) }, label = { Text(stringResource(d.nom)) })
+                    NavigationBarItem(ici == d, { if (ici == d) sousPage = null; ici = d }, { Icon(d.icone, null) }, label = { Text(stringResource(d.nom)) })
                 }
             }
         },
@@ -102,7 +142,7 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
             Row(Modifier.fillMaxSize().padding(marges)) {
                 NavigationRail {
                     for (d in Destination.entries) {
-                        NavigationRailItem(ici == d, { ici = d }, { Icon(d.icone, null) }, label = { Text(stringResource(d.nom)) })
+                        NavigationRailItem(ici == d, { if (ici == d) sousPage = null; ici = d }, { Icon(d.icone, null) }, label = { Text(stringResource(d.nom)) })
                     }
                 }
                 contenu(Modifier.weight(1f))
@@ -140,3 +180,22 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
     }
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EcranPlus(ouvrir: (SousPage) -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.plus)) }) }) { marges ->
+        LazyColumn(Modifier.fillMaxSize().padding(marges)) {
+            for (p in SousPage.entries) {
+                if (p == SousPage.EQUIPE) item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+                item(p.name) {
+                    ListItem(
+                        modifier = Modifier.clickable { ouvrir(p) },
+                        leadingContent = { Icon(p.icone, null, tint = MaterialTheme.colorScheme.primary) },
+                        headlineContent = { Text(stringResource(p.nom)) },
+                    )
+                }
+            }
+        }
+    }
+}

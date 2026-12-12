@@ -84,4 +84,5 @@ object Formats {
     fun jourDeSemaineEtroit(d: LocalDate): String = DateTimeFormatter.ofPattern("EEEEE", Locale.getDefault()).format(d)
     fun jourComplet(d: LocalDate): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()).format(d)
     fun dateCourte(d: LocalDate): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()).format(d)
+    fun dateLongue(d: LocalDate): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()).format(d)
 }

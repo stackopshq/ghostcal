@@ -254,3 +254,46 @@ class SaisieRapideTest {
 
     @Test fun datePasseeAnneeProchaine() = assertEquals(d(2027, 3, 5), a("Anniversaire 5 mars").debut)
 }
+
+class BureauTest {
+    private fun tache(id: String, faite: Boolean = false, echeance: Long? = null, creee: Long = 0) = Tache(
+        id, ProvenanceDuTitre.DECHIFFRE, id, null, echeance?.let(java.time.Instant::ofEpochSecond), faite,
+        java.time.Instant.ofEpochSecond(creee), null,
+    )
+
+    @org.junit.Test
+    fun lesTachesAFaireDAbordParEcheance() {
+        val triees = Tache.ordonner(
+            listOf(tache("faite", faite = true, echeance = 1), tache("sans", creee = 5), tache("tard", echeance = 200),
+                tache("tot", echeance = 100), tache("sansAncienne", creee = 1)),
+        )
+        org.junit.Assert.assertEquals(listOf("tot", "tard", "sans", "sansAncienne", "faite"), triees.map { it.id })
+    }
+
+    @org.junit.Test
+    fun lesReglesDHoraireAllerRetour() {
+        org.junit.Assert.assertEquals(9 * 60 + 30, RegleDHoraire.minutes("09:30"))
+        org.junit.Assert.assertEquals(null, RegleDHoraire.minutes("9h"))
+        org.junit.Assert.assertEquals("17:05", RegleDHoraire.texte(17 * 60 + 5))
+        val h = Horaire.depuis(json.parseToJsonElement("""{"id":"h","name":"Bureau","timezone":"Europe/Zurich","rules":[{"weekday":0,"start":"09:00","end":"12:00"},{"weekday":9}]}"""))
+        org.junit.Assert.assertEquals(listOf(RegleDHoraire(0, 540, 720)), h.regles)
+    }
+
+    @org.junit.Test
+    fun lesLiensPublics() {
+        org.junit.Assert.assertEquals("https://cal.exemple.ch:8443", Bureau.racine(java.net.URI("https://cal.exemple.ch:8443/api/")))
+        org.junit.Assert.assertEquals("https://cal.exemple.ch", Bureau.racine(java.net.URI("https://cal.exemple.ch/api")))
+        org.junit.Assert.assertEquals("_-8", Bureau.base64UrlSansRemplissage(byteArrayOf(-1, -17)))
+    }
+
+    @org.junit.Test
+    fun leDetailDUnSondage() {
+        val s = DetailDeSondage.depuis(json.parseToJsonElement(
+            """{"id":1,"slug":"abc","title":"Point","duration_min":30,"status":"open","options":[{"id":7,"start_at":"2026-12-14T09:00:00Z","end_at":"2026-12-14T09:30:00Z","votes":3}],"voters":[{"name":"A","option_ids":[7]}]}""",
+        ))
+        org.junit.Assert.assertEquals("1", s.id)
+        org.junit.Assert.assertEquals(3, s.maximumDeVotes)
+        org.junit.Assert.assertEquals(listOf("7"), s.votants.single().options)
+        org.junit.Assert.assertEquals("https://x.ch/poll/abc", Bureau.lienDuSondage(s, "https://x.ch"))
+    }
+}

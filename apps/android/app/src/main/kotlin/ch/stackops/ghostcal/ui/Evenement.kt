@@ -395,7 +395,7 @@ fun EditeurDEvenement(
 
 /** Une date, et l'heure sauf pour une journée entière : deux boutons, deux sélecteurs M3. */
 @Composable
-private fun ChoixDeMoment(titre: String, valeur: Instant, journee: Boolean, changer: (Instant) -> Unit) {
+fun ChoixDeMoment(titre: String, valeur: Instant, journee: Boolean, changer: (Instant) -> Unit) {
     val zone = Jours.fuseau
     val local = valeur.atZone(zone).toLocalDateTime()
     var date by remember { mutableStateOf(false) }

@@ -56,7 +56,8 @@ private fun Section(titre: String) {
 }
 
 @Composable
-fun EcranDesReglages(m: Modele, apparence: Apparence, changerDApparence: (Apparence) -> Unit, activerLEmpreinte: (() -> Unit)?) {
+fun EcranDesReglages(m: Modele, apparence: Apparence, changerDApparence: (Apparence) -> Unit, activerLEmpreinte: (() -> Unit)?, retour: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = retour)
     val c = LocalContext.current
     val p = m.preferences
     var rappels by remember { mutableStateOf(p.rappelsActifs) }
@@ -73,7 +74,7 @@ fun EcranDesReglages(m: Modele, apparence: Apparence, changerDApparence: (Appare
         rappels = accorde; p.rappelsActifs = accorde; replanifier()
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.reglages)) }) }) { marges ->
+    Scaffold(topBar = { BarreDeRetour(stringResource(R.string.reglages), retour) }) { marges ->
         Column(Modifier.fillMaxSize().padding(marges).verticalScroll(rememberScrollState())) {
             if (m.organisations.size > 1) {
                 Section(stringResource(R.string.organisation))

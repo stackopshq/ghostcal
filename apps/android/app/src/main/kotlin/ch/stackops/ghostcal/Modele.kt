@@ -44,6 +44,10 @@ class Modele(app: Application) : AndroidViewModel(app) {
     private var api: ClientApi? = null
     private var coffre: Coffre? = null
     val agenda get() = api?.let { a -> coffre?.let { AgendaService(a, it) } }
+    val bureau get() = api?.let { a -> coffre?.let { Bureau(a, it) } }
+    /** Le site public (pages de réservation, sondages, invitations). */
+    val site get() = AdresseDeServeur.normaliser(serveur)?.let(Bureau::racine)
+    val clePriveeDeLOrganisation get() = organisation?.let { coffre?.clesDe(it)?.privee }
 
     val sessionEnregistree get() = serveur.isNotEmpty() && stockage.jetons != null
 
