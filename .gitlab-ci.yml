@@ -230,8 +230,10 @@ android:
     - ./tools/android/construire-en-ci.sh
   # Rootless runners keep /builds between jobs: Gradle intermediates left behind break the
   # next job's `git clean` (seen on GhostPass, 13 November 2026).
+  # The suite's Rust build (four targets) weighs several GB and would stay in /builds too:
+  # the next job then ran out of space installing the NDK (12 December 2026).
   after_script:
-    - rm -rf apps/android/*/build/intermediates
+    - rm -rf apps/android/*/build/intermediates "$GHOSTSUITE/target"
   artifacts:
     when: always
     paths:
