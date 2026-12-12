@@ -84,6 +84,11 @@ final class Session: ObservableObject {
                 self.secondFacteur = exigence
                 return
             }
+            // 404 ou 405 sur la route de connexion : l'adresse répond, mais ce n'est pas une
+            // API GhostCal (le site de GhostPass, par exemple, refuse ce POST d'un 405).
+            catch let e as ErreurAPI where e.statut == 404 || e.statut == 405 {
+                throw AdresseSansApi()
+            }
             self.secondFacteur = nil
             // Une adresse qui répond au login sans être GhostCal se trahit ici.
             do {

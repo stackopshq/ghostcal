@@ -22,9 +22,18 @@ struct CoffreView: View {
             Form {
                 Section {
                     VStack(spacing: 12) {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 40, weight: .regular))
-                            .foregroundStyle(Palette.accent)
+                        Image("Marque")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 72, height: 72)
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(6)
+                                    .background(Palette.accent, in: Circle())
+                                    .offset(x: 6, y: 4)
+                            }
                             .accessibilityHidden(true)
                         if !session.email.isEmpty {
                             Text(session.email).font(.headline)
