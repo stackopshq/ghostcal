@@ -27,7 +27,18 @@ export function deriveKey(passphrase: string, salt: Uint8Array): Uint8Array;
  */
 export function encryptSymmetric(key: Uint8Array, plaintext: Uint8Array): string;
 
+/**
+ * A hybrid X25519 + ML-KEM-768 keypair. Seals made to its public key are `v: 2`, and
+ * its private key also opens the `v: 1` and legacy seals made to its X25519 half.
+ */
+export function generateHybridKeypair(): Keypair;
+
 export function generateKeypair(): Keypair;
+
+/**
+ * True for a hybrid (post-quantum) public key; false for a classic X25519 one.
+ */
+export function isHybridPublicKey(public_key: string): boolean;
 
 /**
  * Opens a seal, current or legacy format, with the recipient's PKCS#8 private key.
@@ -47,7 +58,9 @@ export interface InitOutput {
     readonly decryptSymmetric: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly deriveKey: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly encryptSymmetric: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly generateHybridKeypair: () => number;
     readonly generateKeypair: () => number;
+    readonly isHybridPublicKey: (a: number, b: number) => number;
     readonly keypair_privateKey: (a: number) => [number, number];
     readonly keypair_publicKey: (a: number) => [number, number];
     readonly openSealed: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];

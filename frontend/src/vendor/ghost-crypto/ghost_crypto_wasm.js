@@ -123,11 +123,33 @@ export function encryptSymmetric(key, plaintext) {
 }
 
 /**
+ * A hybrid X25519 + ML-KEM-768 keypair. Seals made to its public key are `v: 2`, and
+ * its private key also opens the `v: 1` and legacy seals made to its X25519 half.
+ * @returns {Keypair}
+ */
+export function generateHybridKeypair() {
+    const ret = wasm.generateHybridKeypair();
+    return Keypair.__wrap(ret);
+}
+
+/**
  * @returns {Keypair}
  */
 export function generateKeypair() {
     const ret = wasm.generateKeypair();
     return Keypair.__wrap(ret);
+}
+
+/**
+ * True for a hybrid (post-quantum) public key; false for a classic X25519 one.
+ * @param {string} public_key
+ * @returns {boolean}
+ */
+export function isHybridPublicKey(public_key) {
+    const ptr0 = passStringToWasm0(public_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.isHybridPublicKey(ptr0, len0);
+    return ret !== 0;
 }
 
 /**
