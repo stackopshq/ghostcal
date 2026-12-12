@@ -82,6 +82,12 @@ def _repo(session: object, org_id: uuid.UUID) -> SqlCalendarRepository:
 
 
 def _to_input(payload: EventIn) -> EventInput:
+    first: int | None = payload.reminder_minutes
+    extra: tuple[int, ...] | None = None
+    if payload.reminders_minutes is not None:
+        unique = list(dict.fromkeys(payload.reminders_minutes))
+        first = unique[0] if unique else None
+        extra = tuple(unique[1:])
     return EventInput(
         calendar_id=payload.calendar_id,
         start_at=payload.start_at,
@@ -91,7 +97,8 @@ def _to_input(payload: EventIn) -> EventInput:
         rrule=payload.rrule,
         exdates=tuple(payload.exdates),
         content=payload.content,
-        reminder_minutes=payload.reminder_minutes,
+        reminder_minutes=first,
+        extra_reminder_minutes=extra,
     )
 
 
@@ -257,6 +264,7 @@ async def read_agenda(
             title=i.title,
             read_only=i.read_only,
             reminder_minutes=i.reminder_minutes,
+            reminders_minutes=list(i.reminders_minutes),
             invitee_name=i.invitee_name,
             invitee_private=i.invitee_private,
             location=i.location,
@@ -300,6 +308,7 @@ async def read_my_event(event_id: uuid.UUID, member: Member = Depends(current_me
         exdates=list(e.exdates),
         content=e.content,
         reminder_minutes=e.reminder_minutes,
+        reminders_minutes=e.reminders,
     )
 
 

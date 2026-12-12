@@ -241,6 +241,16 @@
         }
       }
     },
+    "Ajouter un rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a reminder"
+          }
+        }
+      }
+    },
     "Ajouter une plage": {
       "localizations": {
         "en": {
@@ -361,6 +371,16 @@
         }
       }
     },
+    "Aucun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
     "Aucun horaire": {
       "localizations": {
         "en": {
@@ -477,6 +497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Other"
+          }
+        }
+      }
+    },
+    "Autre rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another reminder"
           }
         }
       }
@@ -1941,6 +1971,16 @@
         }
       }
     },
+    "Rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        }
+      }
+    },
     "Rappeler les rendez-vous": {
       "localizations": {
         "en": {
@@ -2677,6 +2717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone"
+          }
+        }
+      }
+    },
+    "Un courriel neutre, sans le titre, à chaque rappel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A neutral email, without the title, for each reminder."
           }
         }
       }

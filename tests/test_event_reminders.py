@@ -29,13 +29,15 @@ def _event() -> DueEvent:
 class FakeGateway:
     def __init__(self, events: list[DueEvent]) -> None:
         self._events = events
-        self.claimed: set[tuple[uuid.UUID, datetime]] = set()
+        self.claimed: set[tuple[uuid.UUID, datetime, int]] = set()
 
     async def due_events(self) -> list[DueEvent]:
         return self._events
 
-    async def claim(self, event_id: uuid.UUID, organization_id: uuid.UUID, occ: datetime) -> bool:
-        key = (event_id, occ)
+    async def claim(
+        self, event_id: uuid.UUID, organization_id: uuid.UUID, occ: datetime, minutes: int
+    ) -> bool:
+        key = (event_id, occ, minutes)
         if key in self.claimed:
             return False
         self.claimed.add(key)
@@ -75,3 +77,44 @@ async def test_reminder_not_sent_before_its_moment() -> None:
     sent = await dispatch_event_reminders(gw, mailer, now=now, scan_window=timedelta(minutes=5))
     assert sent == 0
     assert mailer.sent == []
+
+
+async def test_each_reminder_of_an_event_fires_once() -> None:
+    """Three reminders (1 day, 1 h, 10 min): each fires at its moment, once, and the claim of
+    one does not block the others."""
+    ev = _with(extra=(10, 1440))
+    gw = FakeGateway([ev])
+    mailer = FakeMailer()
+    window = timedelta(minutes=5)
+    monday = datetime(2026, 6, 1, tzinfo=UTC)
+    moments = [
+        monday - timedelta(days=1) + timedelta(hours=9, minutes=2),  # 1 day before
+        monday + timedelta(hours=8, minutes=2),  # 1 h before
+        monday + timedelta(hours=8, minutes=52),  # 10 min before
+    ]
+    for now in moments:
+        assert await dispatch_event_reminders(gw, mailer, now=now, scan_window=window) == 1
+        assert await dispatch_event_reminders(gw, mailer, now=now, scan_window=window) == 0
+    assert len(mailer.sent) == 3
+
+
+def test_offsets_drop_duplicates_and_keep_the_first() -> None:
+    assert _with(extra=(60, 10)).offsets == (60, 10)
+    assert _with(extra=(10, 10)).offsets == (60, 10)
+
+
+def _with(extra: tuple[int, ...]) -> DueEvent:
+    e = _event()
+    return DueEvent(
+        event_id=e.event_id,
+        organization_id=e.organization_id,
+        owner_email=e.owner_email,
+        owner_timezone=e.owner_timezone,
+        start_at=e.start_at,
+        end_at=e.end_at,
+        timezone=e.timezone,
+        rrule=e.rrule,
+        exdates=e.exdates,
+        reminder_minutes=e.reminder_minutes,
+        extra_reminder_minutes=extra,
+    )

@@ -17,6 +17,7 @@ struct EditeurDEvenementView: View {
     @State private var fin: Date
     @State private var journeeEntiere: Bool
     @State private var calendrierChoisi: String
+    @State private var rappels: [Int] = []
     @State private var occupe = false
     @State private var erreur: Error?
     @State private var confirmerLAbandon = false
@@ -67,6 +68,7 @@ struct EditeurDEvenementView: View {
             initialValue: existant.journeeEntiere
                 ? AgendaService.dernierJourInclus(existant.debut, existant.fin) : existant.fin)
         _calendrierChoisi = State(initialValue: existant.calendrier)
+        _rappels = State(initialValue: existant.rappels)
     }
 
     var body: some View {
@@ -95,6 +97,30 @@ struct EditeurDEvenementView: View {
                 // La durée suit le début, comme dans Calendrier d'Apple.
                 fin = nouveau.addingTimeInterval(max(fin.timeIntervalSince(ancien), 0))
             }
+
+            Section {
+                ForEach(rappels.indices, id: \.self) { i in
+                    Picker(selection: choix(i)) {
+                        Text("Aucun").tag(0)
+                        ForEach(Rappels.avances, id: \.self) { m in
+                            Text(Rappels.libelle(m) + " " + String(localized: "avant")).tag(m)
+                        }
+                    } label: {
+                        Text(i == 0 ? "Rappel" : "Autre rappel")
+                    }
+                }
+                if rappels.count < 3 {
+                    Button("Ajouter un rappel", systemImage: "bell.badge") {
+                        let suivant = Rappels.avancesParDefaut.first { !rappels.contains($0) } ?? 10
+                        withAnimation(.snappy) { rappels.append(suivant) }
+                    }
+                }
+            } footer: {
+                if !rappels.isEmpty {
+                    Text("Un courriel neutre, sans le titre, à chaque rappel.")
+                }
+            }
+            .lignesSurMateriau()
 
             if modele.calendriersInscriptibles.count > 1 {
                 Section {
@@ -165,19 +191,34 @@ struct EditeurDEvenementView: View {
         }
     }
 
+    /// Choisir « Aucun » retire ce rappel ; une avance déjà prise n'est pas doublée.
+    private func choix(_ i: Int) -> Binding<Int> {
+        Binding(
+            get: { i < rappels.count ? rappels[i] : 0 },
+            set: { m in
+                withAnimation(.snappy) {
+                    if m == 0 || rappels.enumerated().contains(where: { $0.offset != i && $0.element == m }) {
+                        rappels.remove(at: i)
+                    } else {
+                        rappels[i] = m
+                    }
+                }
+            })
+    }
+
     private var debutMinimalDeLaFin: Date {
         journeeEntiere ? Calendar.current.startOfDay(for: debut) : debut
     }
 
     private var modifie: Bool {
         guard let existant else {
-            return !titre.isEmpty || !lieu.isEmpty || !description.isEmpty
+            return !titre.isEmpty || !lieu.isEmpty || !description.isEmpty || !rappels.isEmpty
         }
         return titre != (existant.contenu?.title ?? "")
             || lieu != (existant.contenu?.location ?? "")
             || description != (existant.contenu?.description ?? "")
             || debut != existant.debut || journeeEntiere != existant.journeeEntiere
-            || calendrierChoisi != existant.calendrier
+            || calendrierChoisi != existant.calendrier || rappels != existant.rappels
     }
 
     private func enregistrer() {
@@ -197,13 +238,13 @@ struct EditeurDEvenementView: View {
                         journeeEntiere: journeeEntiere, fuseau: existant.fuseau,
                         calendrier: calendrierChoisi, organisation: organisation,
                         rrule: existant.rrule, exdates: existant.exdates,
-                        rappelMinutes: existant.rappelMinutes)
+                        rappels: rappels)
                     Annonce.partagee.montrer(String(localized: "Événement modifié"))
                 } else {
                     _ = try await service.creer(
                         contenu: contenu, debut: debut, fin: finEnvoyee,
                         journeeEntiere: journeeEntiere, calendrier: calendrierChoisi,
-                        organisation: organisation)
+                        organisation: organisation, rappels: rappels)
                     Annonce.partagee.montrer(String(localized: "Événement créé"))
                 }
                 modele.invalider()

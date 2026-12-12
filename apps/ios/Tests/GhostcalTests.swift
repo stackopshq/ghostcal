@@ -409,6 +409,15 @@ final class EtapeTroisTests: XCTestCase {
             ).count, 50)
     }
 
+    func testRappelsDUnEvenement() throws {
+        func lire(_ t: String) throws -> [Int] {
+            AgendaService.rappels(try JSONValue.decoder(Data(t.utf8)))
+        }
+        XCTAssertEqual(try lire(#"{"reminder_minutes": 60, "reminders_minutes": [60, 10]}"#), [60, 10])
+        XCTAssertEqual(try lire(#"{"reminder_minutes": 30}"#), [30])  // ancien serveur
+        XCTAssertEqual(try lire(#"{"reminder_minutes": null}"#), [])
+    }
+
     func testPlusieursRappels() {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let debut = t0.addingTimeInterval(3 * 3600)

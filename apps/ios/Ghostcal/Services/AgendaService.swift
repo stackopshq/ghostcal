@@ -98,26 +98,43 @@ struct AgendaService: Sendable {
             scelle: scelle,
             rrule: j["rrule"]?.texte,
             exdates: (j["exdates"]?.liste ?? []).compactMap(\.chaine),
-            rappelMinutes: j["reminder_minutes"]?.entier)
+            rappels: Self.rappels(j))
+    }
+
+    /// Les rappels d'un événement : la liste si le serveur la donne, sinon le rappel unique.
+    nonisolated static func rappels(_ j: JSONValue) -> [Int] {
+        if let liste = j["reminders_minutes"]?.liste { return liste.compactMap(\.entier) }
+        return j["reminder_minutes"]?.entier.map { [$0] } ?? []
+    }
+
+    /// Les deux champs : la liste pour les serveurs qui la connaissent, le premier rappel
+    /// pour les autres.
+    private static func champsDeRappel(_ rappels: [Int]) -> [String: JSONValue] {
+        [
+            "reminder_minutes": JSONValue(rappels.first),
+            "reminders_minutes": .liste(rappels.prefix(3).map { JSONValue($0) }),
+        ]
     }
 
     /// Crée un événement et renvoie son identifiant.
     func creer(
         contenu: ContenuDEvenement, debut: Date, fin: Date, journeeEntiere: Bool,
-        calendrier: String, organisation: String, fuseau: String = TimeZone.current.identifier
+        calendrier: String, organisation: String, fuseau: String = TimeZone.current.identifier,
+        rappels: [Int] = []
     ) async throws -> String {
         let (d, f) = journeeEntiere ? Self.bornesDeJournee(debut, fin) : (debut, fin)
         let scelle = try await sceller(contenu, organisation: organisation)
+        let corps: [String: JSONValue] = [
+            "calendar_id": .texte(calendrier),
+            "start_at": .texte(DatesISO.ecrire(d)),
+            "end_at": .texte(DatesISO.ecrire(f)),
+            "timezone": .texte(fuseau),
+            "all_day": .booleen(journeeEntiere),
+            "content": .texte(scelle),
+        ]
         let json = try await api.envoyer(
             "POST", "v1/me/calendar/events",
-            [
-                "calendar_id": .texte(calendrier),
-                "start_at": .texte(DatesISO.ecrire(d)),
-                "end_at": .texte(DatesISO.ecrire(f)),
-                "timezone": .texte(fuseau),
-                "all_day": .booleen(journeeEntiere),
-                "content": .texte(scelle),
-            ])
+            .objet(corps.merging(Self.champsDeRappel(rappels)) { a, _ in a }))
         return json["id"]?.chaine ?? ""
     }
 
@@ -126,41 +143,41 @@ struct AgendaService: Sendable {
     func modifier(
         _ id: String, contenu: ContenuDEvenement, debut: Date, fin: Date, journeeEntiere: Bool,
         fuseau: String, calendrier: String, organisation: String, rrule: String?,
-        exdates: [String], rappelMinutes: Int?
+        exdates: [String], rappels: [Int]
     ) async throws {
         let (d, f) = journeeEntiere ? Self.bornesDeJournee(debut, fin) : (debut, fin)
         let scelle = try await sceller(contenu, organisation: organisation)
+        let corps: [String: JSONValue] = [
+            "calendar_id": .texte(calendrier),
+            "start_at": .texte(DatesISO.ecrire(d)),
+            "end_at": .texte(DatesISO.ecrire(f)),
+            "timezone": .texte(fuseau),
+            "all_day": .booleen(journeeEntiere),
+            "rrule": JSONValue(rrule),
+            "exdates": .liste(exdates.map(JSONValue.texte)),
+            "content": .texte(scelle),
+        ]
         try await api.envoyerSansReponse(
             "PUT", "v1/me/calendar/events/\(id)",
-            [
-                "calendar_id": .texte(calendrier),
-                "start_at": .texte(DatesISO.ecrire(d)),
-                "end_at": .texte(DatesISO.ecrire(f)),
-                "timezone": .texte(fuseau),
-                "all_day": .booleen(journeeEntiere),
-                "rrule": JSONValue(rrule),
-                "exdates": .liste(exdates.map(JSONValue.texte)),
-                "content": .texte(scelle),
-                "reminder_minutes": JSONValue(rappelMinutes),
-            ])
+            .objet(corps.merging(Self.champsDeRappel(rappels)) { a, _ in a }))
     }
 
     /// Retire une seule occurrence d'une série : une exception de plus, le reste intact.
     func supprimerUneOccurrence(_ serie: DetailDEvenement, occurrence: Date) async throws {
+        let corps: [String: JSONValue] = [
+            "calendar_id": .texte(serie.calendrier),
+            "start_at": .texte(DatesISO.ecrire(serie.debut)),
+            "end_at": .texte(DatesISO.ecrire(serie.fin)),
+            "timezone": .texte(serie.fuseau),
+            "all_day": .booleen(serie.journeeEntiere),
+            "rrule": JSONValue(serie.rrule),
+            "exdates": .liste(
+                (serie.exdates + [DatesISO.ecrire(occurrence)]).map(JSONValue.texte)),
+            "content": JSONValue(serie.scelle),
+        ]
         try await api.envoyerSansReponse(
             "PUT", "v1/me/calendar/events/\(serie.id)",
-            [
-                "calendar_id": .texte(serie.calendrier),
-                "start_at": .texte(DatesISO.ecrire(serie.debut)),
-                "end_at": .texte(DatesISO.ecrire(serie.fin)),
-                "timezone": .texte(serie.fuseau),
-                "all_day": .booleen(serie.journeeEntiere),
-                "rrule": JSONValue(serie.rrule),
-                "exdates": .liste(
-                    (serie.exdates + [DatesISO.ecrire(occurrence)]).map(JSONValue.texte)),
-                "content": JSONValue(serie.scelle),
-                "reminder_minutes": JSONValue(serie.rappelMinutes),
-            ])
+            .objet(corps.merging(Self.champsDeRappel(serie.rappels)) { a, _ in a }))
     }
 
     func supprimer(_ id: String) async throws {

@@ -29,6 +29,7 @@ import {
   updateEvent,
   setCalendarColor,
   renameCalendar,
+  remindersOf,
 } from "@/lib/agenda";
 import {
   addSubscription,
@@ -118,7 +119,7 @@ type Draft = {
   end: string;
   allDay: boolean;
   rrule: string;
-  reminderMinutes: number | null;
+  reminders: number[]; // up to three, minutes before
   // Recurrence-exception context: the full master record, the clicked occurrence start, and whether
   // an edit/delete applies to the whole series or just this occurrence.
   master: EventDetail | null;
@@ -128,10 +129,17 @@ type Draft = {
 
 const REMINDERS = [
   { value: "", key: "calendar.remindNone" },
+  { value: "5", key: "calendar.remind5m" },
   { value: "10", key: "calendar.remind10m" },
+  { value: "15", key: "calendar.remind15m" },
+  { value: "30", key: "calendar.remind30m" },
   { value: "60", key: "calendar.remind1h" },
+  { value: "120", key: "calendar.remind2h" },
+  { value: "720", key: "calendar.remind12h" },
   { value: "1440", key: "calendar.remind1d" },
+  { value: "2880", key: "calendar.remind2d" },
 ];
+const MAX_REMINDERS = 3;
 
 function ymd(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -591,7 +599,7 @@ export default function CalendarPage() {
         id: null,
         calendarId: defaultCalendarId,
         ...fields,
-        reminderMinutes: null,
+        reminders: [],
         master: null,
         occStart: null,
         scope: "series",
@@ -651,7 +659,7 @@ export default function CalendarPage() {
       end: `${hEnd}:00`,
       allDay: false,
       rrule: "",
-      reminderMinutes: null,
+      reminders: [],
       master: null,
       occStart: null,
       scope: "series",
@@ -700,7 +708,7 @@ export default function CalendarPage() {
       end: t24(occEnd),
       allDay: ev.all_day,
       rrule: ev.rrule ?? "",
-      reminderMinutes: ev.reminder_minutes,
+      reminders: remindersOf(ev),
       master: ev,
       occStart: occStartIso,
       scope: ev.rrule ? "occurrence" : "series",
@@ -718,6 +726,7 @@ export default function CalendarPage() {
       rrule: master.rrule,
       content: master.content,
       reminder_minutes: master.reminder_minutes,
+      reminders_minutes: remindersOf(master),
       exdates: [...master.exdates, occStart],
     };
   }
@@ -734,7 +743,7 @@ export default function CalendarPage() {
       end: p.end,
       allDay: p.allDay,
       rrule: p.rrule,
-      reminderMinutes: null,
+      reminders: [],
       master: null,
       occStart: null,
       scope: "series",
@@ -772,6 +781,7 @@ export default function CalendarPage() {
         rrule: quickParsed.rrule || null,
         content,
         reminder_minutes: null,
+        reminders_minutes: [],
       });
       setQuickText("");
       await load();
@@ -807,7 +817,8 @@ export default function CalendarPage() {
       all_day: draft.allDay,
       rrule: null,
       content,
-      reminder_minutes: draft.reminderMinutes,
+      reminder_minutes: draft.reminders[0] ?? null,
+      reminders_minutes: draft.reminders,
     };
 
     const editingOneOccurrence =
@@ -2696,21 +2707,32 @@ function EventModal({
               ))}
             </select>
           )}
-          <select
-            value={draft.reminderMinutes ?? ""}
-            onChange={(e) =>
-              set({
-                reminderMinutes: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            className={input}
-          >
-            {REMINDERS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {t(r.key)}
-              </option>
-            ))}
-          </select>
+          {/* One select per reminder, plus an empty one to add the next (three at most).
+              Choosing "No reminder" removes that one. */}
+          {[...draft.reminders, ...(draft.reminders.length < MAX_REMINDERS ? [null] : [])].map(
+            (minutes, i) => (
+              <select
+                key={i}
+                value={minutes ?? ""}
+                aria-label={minutes == null && i > 0 ? t("calendar.remindAnother") : undefined}
+                onChange={(e) => {
+                  const next = [...draft.reminders];
+                  if (e.target.value) next[i] = Number(e.target.value);
+                  else next.splice(i, 1);
+                  set({ reminders: [...new Set(next)] });
+                }}
+                className={input}
+              >
+                {REMINDERS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.value === "" && minutes == null && i > 0
+                      ? t("calendar.remindAnother")
+                      : t(r.key)}
+                  </option>
+                ))}
+              </select>
+            ),
+          )}
           {draft.id && (
             <EventAttendees
               eventId={draft.id}
