@@ -258,13 +258,14 @@ fun EditeurDEvenement(
     var lieu by remember { mutableStateOf(existant?.contenu?.location ?: saisie?.lieu ?: "") }
     var description by remember { mutableStateOf(existant?.contenu?.description ?: "") }
     var journee by remember { mutableStateOf(existant?.journeeEntiere ?: saisie?.journeeEntiere ?: false) }
-    var debut by remember { mutableStateOf(existant?.debut ?: departNeuf) }
+    var debut by remember { mutableStateOf<Instant>(existant?.debut ?: departNeuf) }
     // Une journée entière se montre jusqu'au dernier jour inclus, pas minuit du lendemain.
+    val finDeSaisie = saisie?.fin
     var fin by remember {
-        mutableStateOf(
+        mutableStateOf<Instant>(
             when {
                 existant != null -> if (existant.journeeEntiere) AgendaService.dernierJourInclus(existant.debut, existant.fin) else existant.fin
-                saisie?.fin != null -> if (saisie.journeeEntiere) AgendaService.dernierJourInclus(departNeuf, saisie.fin) else saisie.fin
+                finDeSaisie != null -> if (saisie?.journeeEntiere == true) AgendaService.dernierJourInclus(departNeuf, finDeSaisie) else finDeSaisie
                 else -> departNeuf.plusSeconds(3600)
             },
         )
