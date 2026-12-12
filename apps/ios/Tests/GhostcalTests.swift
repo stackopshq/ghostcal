@@ -399,14 +399,28 @@ final class EtapeTroisTests: XCTestCase {
                 ligne("doublon", debut: t0.addingTimeInterval(3600)),
                 ligne("perso", debut: t0.addingTimeInterval(2 * 3600), source: "ghostcal"),
                 ligne("journee", debut: t0.addingTimeInterval(4 * 3600), journee: true),
-            ], maintenant: t0, avanceMinutes: 10)
+            ], maintenant: t0, avances: [10])
         XCTAssertEqual(prevus.map(\.debut), [t0.addingTimeInterval(3600), t0.addingTimeInterval(3 * 3600)])
         XCTAssertEqual(prevus[0].quand, t0.addingTimeInterval(50 * 60))
         XCTAssertEqual(
             Rappels.aPrevoir(
                 (1...60).map { ligne("r\($0)", debut: t0.addingTimeInterval(Double($0) * 3600)) },
-                maintenant: t0, avanceMinutes: 10
+                maintenant: t0, avances: [10]
             ).count, 50)
+    }
+
+    func testPlusieursRappels() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let debut = t0.addingTimeInterval(3 * 3600)
+        let prevus = Rappels.aPrevoir(
+            [ligne("rdv", debut: debut)], maintenant: t0, avances: [10, 60, 1440])
+        // Le rappel de la veille est déjà passé ; restent 1 h et 10 min avant.
+        XCTAssertEqual(prevus.map(\.quand), [debut.addingTimeInterval(-3600), debut.addingTimeInterval(-600)])
+        XCTAssertEqual(Set(prevus.map(\.id)).count, 2)
+        XCTAssertEqual(Rappels.libelle(30), "30 min")
+        XCTAssertEqual(Rappels.libelle(120), "2 h")
+        XCTAssertEqual(Rappels.libelle(1440), "1 jour")
+        XCTAssertEqual(Rappels.libelle(2880), "2 jours")
     }
 
     func testJoursOccupes() {

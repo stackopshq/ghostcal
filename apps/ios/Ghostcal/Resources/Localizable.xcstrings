@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h"
+          }
+        }
+      }
+    },
     "%lld journées entières": {
       "localizations": {
         "en": {
@@ -107,6 +117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "+ %lld"
+          }
+        }
+      }
+    },
+    "1 jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 day"
           }
         }
       }
@@ -731,6 +751,16 @@
         }
       }
     },
+    "Dans %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@"
+          }
+        }
+      }
+    },
     "Dans %lld min": {
       "localizations": {
         "en": {
@@ -767,6 +797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Description"
+          }
+        }
+      }
+    },
+    "Deuxième rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second reminder"
           }
         }
       }
@@ -1521,6 +1561,16 @@
         }
       }
     },
+    "Nombre de rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of reminders"
+          }
+        }
+      }
+    },
     "Notes": {
       "localizations": {
         "en": {
@@ -1777,6 +1827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "For appointments booked on your booking pages, over the next seven days. The text stays neutral: no guest, no title, no place."
+          }
+        }
+      }
+    },
+    "Premier rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First reminder"
           }
         }
       }
@@ -2481,6 +2541,16 @@
         }
       }
     },
+    "Troisième rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Third reminder"
+          }
+        }
+      }
+    },
     "Trop d'essais. Le serveur refusera jusqu'à %@.": {
       "localizations": {
         "en": {
@@ -2777,6 +2847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
+          }
+        }
+      }
+    },
+    "avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "before"
           }
         }
       }

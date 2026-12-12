@@ -18,31 +18,56 @@ struct RappelPrevu: Equatable {
 /// à chaque ouverture de l'application.
 enum Rappels {
     static let cleActif = "ghostcal.rappels.actif"
-    static let cleAvance = "ghostcal.rappels.avance"
-    static let avances = [5, 10, 15, 30]
+    static let cleNombre = "ghostcal.rappels.nombre"
+    /// Une clé par rappel ; la première reste celle d'avant, pour garder le choix fait.
+    static let clesAvance = ["ghostcal.rappels.avance", "ghostcal.rappels.avance2", "ghostcal.rappels.avance3"]
+    static let avancesParDefaut = [10, 60, 1440]
+    /// En minutes : de 5 min à 2 jours.
+    static let avances = [5, 10, 15, 30, 60, 120, 720, 1440, 2880]
     static let horizon: TimeInterval = 7 * 86_400
     /// iOS garde 64 notifications en attente par application.
     static let maximum = 50
     private static let prefixe = "ghostcal.rappel."
 
     static var actif: Bool { UserDefaults.standard.bool(forKey: cleActif) }
-    static var avance: Int {
-        let m = UserDefaults.standard.integer(forKey: cleAvance)
-        return avances.contains(m) ? m : 10
+    static var nombre: Int {
+        let n = UserDefaults.standard.integer(forKey: cleNombre)
+        return (1...3).contains(n) ? n : 1
+    }
+
+    /// Les avances choisies, sans doublon.
+    static var avancesChoisies: [Int] {
+        var vues: [Int] = []
+        for i in 0..<nombre {
+            let m = UserDefaults.standard.integer(forKey: clesAvance[i])
+            let a = avances.contains(m) ? m : avancesParDefaut[i]
+            if !vues.contains(a) { vues.append(a) }
+        }
+        return vues
+    }
+
+    /// « 10 min », « 2 h », « 1 jour » : pour le réglage comme pour la notification.
+    static func libelle(_ minutes: Int) -> String {
+        if minutes < 60 { return String(localized: "\(minutes) min") }
+        if minutes < 1440 || minutes % 1440 != 0 { return String(localized: "\(minutes / 60) h") }
+        let jours = minutes / 1440
+        return jours == 1 ? String(localized: "1 jour") : String(localized: "\(jours) jours")
     }
 
     /// Les rappels qu'appellent les lignes : rendez-vous seulement, à heure fixe, et dont
-    /// le rappel est encore à venir. L'identifiant vient de la minute de début : deux
-    /// rendez-vous à la même minute sonnent une fois.
+    /// le rappel est encore à venir. L'identifiant vient de la minute de début et de
+    /// l'avance : deux rendez-vous à la même minute sonnent une fois par avance.
     static func aPrevoir(
-        _ lignes: [LigneDAgenda], maintenant: Date, avanceMinutes: Int, maximum: Int = maximum
+        _ lignes: [LigneDAgenda], maintenant: Date, avances: [Int], maximum: Int = maximum
     ) -> [RappelPrevu] {
         var parId: [Int: RappelPrevu] = [:]
         for l in lignes where l.source == "booking" && !l.journeeEntiere {
-            let quand = l.debut.addingTimeInterval(-Double(avanceMinutes) * 60)
-            guard quand > maintenant else { continue }
-            let id = Int(l.debut.timeIntervalSince1970 / 60) & 0x7fff_ffff
-            parId[id] = RappelPrevu(id: id, quand: quand, debut: l.debut)
+            for (i, a) in avances.prefix(3).enumerated() {
+                let quand = l.debut.addingTimeInterval(-Double(a) * 60)
+                guard quand > maintenant else { continue }
+                let id = ((Int(l.debut.timeIntervalSince1970 / 60) << 2) | i) & 0x7fff_ffff
+                parId[id] = RappelPrevu(id: id, quand: quand, debut: l.debut)
+            }
         }
         return parId.values.sorted { $0.quand < $1.quand }.prefix(maximum).map { $0 }
     }
@@ -80,7 +105,7 @@ enum Rappels {
             let lignes = try? await agenda.lignes(
                 de: maintenant, a: maintenant.addingTimeInterval(horizon), organisation: organisation)
         else { return }
-        await planifier(aPrevoir(lignes, maintenant: maintenant, avanceMinutes: avance))
+        await planifier(aPrevoir(lignes, maintenant: maintenant, avances: avancesChoisies))
     }
 
     private static func planifier(_ prevus: [RappelPrevu]) async {
@@ -91,8 +116,8 @@ enum Rappels {
         for p in prevus {
             let contenu = UNMutableNotificationContent()
             contenu.title = String(localized: "Rendez-vous")
-            let minutes = Int(p.debut.timeIntervalSince(p.quand) / 60)
-            contenu.body = String(localized: "Dans \(minutes) min")
+            let minutes = Int((p.debut.timeIntervalSince(p.quand) / 60).rounded())
+            contenu.body = String(localized: "Dans \(libelle(minutes))")
             contenu.sound = .default
             let declencheur = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, p.quand.timeIntervalSinceNow), repeats: false)
