@@ -46,6 +46,8 @@ struct VueDuWidget: View {
                 switch famille {
                 case .accessoryInline: EnLigne(apercu: apercu, instant: entree.date)
                 case .accessoryRectangular: Rectangulaire(apercu: apercu, instant: entree.date)
+                case .systemMedium: Moyen(apercu: apercu, instant: entree.date)
+                case .systemLarge: Grand(apercu: apercu, instant: entree.date)
                 default: Liste(apercu: apercu, instant: entree.date, famille: famille)
                 }
             } else {
@@ -148,6 +150,219 @@ private struct Vide: View {
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+// MARK: - Moyen et grand, comme Calendrier
+
+/// Les lignes à venir, rangées par jour. Une ligne commencée avant aujourd'hui et pas
+/// finie compte pour aujourd'hui.
+struct JourDuWidget: Identifiable {
+    let jour: Date
+    let lignes: [ApercuDuWidget.Ligne]
+    var id: Date { jour }
+    var journees: [ApercuDuWidget.Ligne] { lignes.filter(\.journeeEntiere) }
+    var horaires: [ApercuDuWidget.Ligne] { lignes.filter { !$0.journeeEntiere } }
+
+    static func ranger(_ lignes: [ApercuDuWidget.Ligne], instant: Date, calendrier: Calendar = .current)
+        -> [JourDuWidget]
+    {
+        let aujourdhui = calendrier.startOfDay(for: instant)
+        var parJour: [Date: [ApercuDuWidget.Ligne]] = [:]
+        for l in lignes {
+            parJour[max(calendrier.startOfDay(for: l.debut), aujourdhui), default: []].append(l)
+        }
+        return parJour.keys.sorted().map { JourDuWidget(jour: $0, lignes: parJour[$0]!) }
+    }
+}
+
+/// À gauche le jour et ce qu'il reste aujourd'hui ; à droite les jours suivants.
+private struct Moyen: View {
+    let apercu: ApercuDuWidget
+    let instant: Date
+
+    var body: some View {
+        let jours = JourDuWidget.ranger(apercu.aVenir(depuis: instant), instant: instant)
+        let cal = Calendar.current
+        let aujourdhui = jours.first { cal.isDate($0.jour, inSameDayAs: instant) }
+        let suivants = jours.filter { !cal.isDate($0.jour, inSameDayAs: instant) }
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(instant, format: .dateTime.weekday(.wide))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.red)
+                    .widgetAccentable()
+                    .textCase(.uppercase)
+                Text(instant, format: .dateTime.day())
+                    .font(.system(size: 40, weight: .regular))
+                    .minimumScaleFactor(0.6)
+                    .padding(.bottom, 2)
+                if let aujourdhui {
+                    ContenuDuJour(jour: aujourdhui, instant: instant, places: 2)
+                } else {
+                    Text("Rien aujourd'hui")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 6) {
+                if suivants.isEmpty {
+                    Text("Rien de prévu")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    JoursSuivants(jours: suivants, instant: instant, places: 5)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Le jour en tête, puis la semaine jour par jour.
+private struct Grand: View {
+    let apercu: ApercuDuWidget
+    let instant: Date
+
+    var body: some View {
+        let jours = JourDuWidget.ranger(apercu.aVenir(depuis: instant), instant: instant)
+        VStack(alignment: .leading, spacing: 8) {
+            Entete(instant: instant)
+            if jours.isEmpty {
+                Text("Rien de prévu")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                JoursSuivants(jours: jours, instant: instant, places: 12)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Des jours sous leur titre, tant qu'il reste de la place : un titre et chaque ligne
+/// comptent pour une place.
+private struct JoursSuivants: View {
+    let jours: [JourDuWidget]
+    let instant: Date
+    let places: Int
+
+    var body: some View {
+        ForEach(retenus, id: \.0.id) { jour, n in
+            VStack(alignment: .leading, spacing: 3) {
+                Text(titre(jour.jour))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                ContenuDuJour(jour: jour, instant: instant, places: n)
+            }
+        }
+    }
+
+    private var retenus: [(JourDuWidget, Int)] {
+        var reste = places
+        var resultat: [(JourDuWidget, Int)] = []
+        for j in jours {
+            guard reste >= 2 else { break }
+            let lignes = (j.journees.isEmpty ? 0 : 1) + j.horaires.count
+            let n = min(lignes, reste - 1)
+            resultat.append((j, n))
+            reste -= n + 1
+        }
+        return resultat
+    }
+
+    private func titre(_ jour: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDate(jour, inSameDayAs: instant) { return String(localized: "Aujourd'hui") }
+        if cal.isDateInTomorrow(jour) { return String(localized: "Demain") }
+        return jour.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+    }
+}
+
+/// Les journées entières en une ligne, puis les événements à heure fixe, en pastilles.
+private struct ContenuDuJour: View {
+    let jour: JourDuWidget
+    let instant: Date
+    let places: Int
+
+    var body: some View {
+        let journees = jour.journees
+        let horaires = jour.horaires
+        let placesHoraires = max(0, places - (journees.isEmpty ? 0 : 1))
+        VStack(alignment: .leading, spacing: 3) {
+            if !journees.isEmpty && places > 0 {
+                Journees(lignes: journees)
+            }
+            ForEach(Array(horaires.prefix(placesHoraires).enumerated()), id: \.offset) { _, l in
+                Pastille(ligne: l, instant: instant)
+            }
+            if horaires.count > placesHoraires {
+                Text("+ \(horaires.count - placesHoraires)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct Journees: View {
+    let lignes: [ApercuDuWidget.Ligne]
+    var body: some View {
+        HStack(spacing: 5) {
+            HStack(spacing: -5) {
+                ForEach(Array(lignes.prefix(3).enumerated()), id: \.offset) { _, l in
+                    Circle()
+                        .fill(Color(hexa: l.couleur))
+                        .frame(width: 12, height: 12)
+                        .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 1.5))
+                        .widgetAccentable()
+                }
+            }
+            Group {
+                if lignes.count == 1 {
+                    Text(lignes[0].titre ?? String(localized: "Journée entière"))
+                } else {
+                    Text("\(lignes.count) journées entières")
+                }
+            }
+            .font(.caption.weight(.medium))
+            .lineLimit(1)
+        }
+    }
+}
+
+private struct Pastille: View {
+    let ligne: ApercuDuWidget.Ligne
+    let instant: Date
+    var body: some View {
+        let couleur = Color(hexa: ligne.couleur)
+        let passee = ligne.debut <= instant
+        HStack(spacing: 5) {
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(couleur)
+                .frame(width: 3)
+                .widgetAccentable()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ligne.titre ?? String(localized: "Occupé"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ligne.titre == nil ? .secondary : .primary)
+                    .lineLimit(1)
+                Text(passee ? String(localized: "En cours") : ligne.debut.formatted(date: .omitted, time: .shortened))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 3)
+        .padding(.horizontal, 5)
+        .background(couleur.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
     }
 }
 
