@@ -4,6 +4,7 @@ import {
   decryptSymmetric,
   encryptSymmetric,
   fromB64,
+  generateClassicKeypair,
   generateHybridKeypair,
   generateKeypair,
   isHybridPublicKey,
@@ -38,7 +39,7 @@ describe("e2e on the shared core", () => {
     expect(JSON.parse(blob).v).toBe(1);
     expect(text(await decryptSymmetric(key, blob))).toBe("x");
 
-    const pair = await generateKeypair();
+    const pair = await generateClassicKeypair();
     const sealed = await sealToPublicKey(pair.publicKey, utf8("y"));
     expect(JSON.parse(sealed).v).toBe(1);
     expect(text(await openSealed(pair.privateKey, sealed))).toBe("y");
@@ -51,8 +52,10 @@ describe("e2e on the shared core", () => {
     expect(JSON.parse(sealed).v).toBe(2);
     expect(text(await openSealed(hybrid.privateKey, sealed))).toBe("pq");
 
-    const classic = await generateKeypair();
+    const classic = await generateClassicKeypair();
     expect(await isHybridPublicKey(classic.publicKey)).toBe(false);
+    // Every new key is hybrid now.
+    expect(await isHybridPublicKey((await generateKeypair()).publicKey)).toBe(true);
     expect(await openSealed(classic.privateKey, sealed).catch(() => "refused")).toBe("refused");
   });
 
