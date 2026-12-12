@@ -81,3 +81,4 @@ apps/ios/Headers/
 apps/ios/GhostcalCrypto.xcframework/
 apps/ios/TestResults/
 apps/ios/.build/
+apps/ios/Release/
