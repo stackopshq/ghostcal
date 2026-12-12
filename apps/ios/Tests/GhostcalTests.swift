@@ -416,7 +416,7 @@ final class EtapeTroisTests: XCTestCase {
             cal.date(from: DateComponents(year: 2026, month: 12, day: j, hour: h))!
         }
         let lignes = [
-            ligne("soir", debut: d(3, 22), minutes: 120, source: "ghostcal"),
+            ligne("soir", debut: d(3, 22), minutes: 180, source: "ghostcal"),
             ligne("minuit", debut: d(10, 23), minutes: 60, source: "ghostcal"),
         ]
         let jours = AgendaModele.joursOccupes(lignes, calendrier: cal)
