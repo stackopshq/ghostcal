@@ -189,6 +189,67 @@ mobile:
       n=$(find integration_test -name '*_test.dart' 2>/dev/null | wc -l)
       echo "NOTE: $n integration test(s) need a real device and do not run here."
 
+# The native iOS app (apps/ios, SwiftUI), which replaces the Flutter one on iPhone and
+# iPad. Xcode exists only on macOS: the Mac runner (tag `macos`) is registered on the
+# stackopsplatform group, so every project under it has one and no MACOS_RUNNER switch
+# is needed here, unlike GhostPass or Le Terrier.
+ios:
+  stage: verify
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_TAG =~ /^mobile-v/
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - apps/ios/**/*
+        - tools/ios/build-xcframework.sh
+        - tools/ios/run-ios-tests.sh
+        - tools/ios/mac-lock.sh
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  tags: [macos]
+  # One Mac shared with GhostPass, Le Terrier and Domokit: one build at a time is held by
+  # tools/ios/mac-lock.sh on the Mac itself. No resource_group: it only queues this
+  # project's jobs, and a canceled job once left it held (2026-12-12, MR !25).
+  timeout: 45m
+  variables:
+    GHOSTSUITE: $CI_PROJECT_DIR/ghostsuite
+  script:
+    # Le shell du runner n'est pas un shell de connexion : ni ~/.cargo/bin ni Homebrew
+    # ne sont dans son PATH.
+    - export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+    - echo "utilisateur $(id -un), HOME $HOME"
+    # Rust pour le compte du runner, installé une fois par l'installeur officiel, sans
+    # sudo (accord de Kevin, 2026-12-12). Les cibles iOS s'ajoutent si elles manquent.
+    - |
+      if ! command -v rustup >/dev/null; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal
+      fi
+    - rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+    - |
+      for outil in git xcodebuild xcrun xcodegen cargo rustup python3; do
+        command -v "$outil" >/dev/null || { echo "$outil not found on this runner"; exit 1; }
+      done
+    - xcodebuild -version | sed -n 1p
+    # The crypto core lives in the suite's repository; ghostsuite allows this project's
+    # job token (the `charte` job clones it the same way).
+    - git clone --depth 1 --quiet "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/stackopsplatform/products/ghostsuite/ghostsuite.git" "$GHOSTSUITE"
+    # Not --strict yet: the code was written without a formatter at hand, and the first
+    # runs are there to list what it finds. To be made strict once the base is at zero.
+    - >-
+      "$(xcrun --find swift-format)" lint -r
+      --configuration apps/ios/.swift-format
+      apps/ios/Ghostcal apps/ios/Tests || true
+    - ./tools/ios/run-ios-tests.sh
+  artifacts:
+    when: always
+    paths:
+      - apps/ios/TestResults/xcodebuild.log
+    expire_in: 7 days
+
 # The suite's brand charter, measured on ghostcal only (BRAND_SCAN_ONLY): the
 # whole fleet is ghostsuite's daily job, and an MR here must not turn red on
 # drift its author cannot fix. ghostsuite allows this project's job token.

@@ -73,3 +73,11 @@ apps/mobile/android/app/src/main/java/io/flutter/plugins/
 # appelle `injectGradleWrapperIfNeeded`, qui le copie depuis le cache du SDK
 # quand il manque, sans écraser ce qui existe. Le `.gitignore` d'Android livré
 # par `flutter create` l'exclut lui-même. Un clone neuf n'est donc pas cassé.
+
+# Application iOS native (apps/ios) : produits de construction, jamais versionnés.
+apps/ios/Ghostcal.xcodeproj/
+apps/ios/Generated/
+apps/ios/Headers/
+apps/ios/GhostcalCrypto.xcframework/
+apps/ios/TestResults/
+apps/ios/.build/
