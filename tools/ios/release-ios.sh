@@ -15,8 +15,8 @@
 # Puis le build est mis en test (testflight.py) : groupes internes, et externes après la
 # revue bêta d'Apple.
 #
-# Signature automatique (-allowProvisioningUpdates avec la clé) : le premier envoi crée
-# l'identifiant du widget et le groupe d'applications group.ch.stackops.ghostcal.
+# Signature automatique (-allowProvisioningUpdates avec la clé) : le premier envoi a créé
+# l'identifiant du widget et ses profils.
 set -euo pipefail
 
 PRODUIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
