@@ -16,26 +16,33 @@ fi
 cd "$IOS"
 xcodegen generate --quiet
 
-# Un simulateur à soi pour chaque appareil, créé au besoin depuis le plus récent modèle
-# d'Xcode dont le nom contient le motif (« Pro Max », « iPad Pro 13 ») et le plus récent
-# iOS : les noms des simulateurs livrés changent à chaque version d'Xcode.
+# Un simulateur à soi pour chaque appareil, créé au besoin depuis le modèle d'Xcode le plus
+# récent dont le nom suit le motif (« iPhone 17 Pro Max », « iPad Pro 13-inch (M5) ») et le
+# plus récent iOS : les noms des simulateurs livrés changent à chaque version d'Xcode. Le
+# modèle le plus récent est celui au plus grand numéro, pas le dernier de la liste (un
+# « iPhone 11 Pro Max » y vient après, et ses captures 1242 x 2688 ne vont pas en 6,9 pouces).
+# Le nom du simulateur porte celui du modèle : un simulateur d'un autre modèle n'est pas repris.
 simulateur() {
   python3 - "$1" "$2" <<'PY'
-import json, subprocess, sys
-nom, motif = sys.argv[1], sys.argv[2]
+import json, re, subprocess, sys
+prefixe, motif = sys.argv[1], re.compile(sys.argv[2])
 def lire(*a):
     return json.loads(subprocess.run(["xcrun", "simctl", "list", *a, "-j"], capture_output=True, check=True).stdout)
+def rang(nom):
+    return [int(n) for n in re.findall(r"\d+", nom)]
+types = sorted((t for t in lire("devicetypes")["devicetypes"] if motif.search(t["name"])),
+               key=lambda t: rang(t["name"]))
+runtimes = [r for r in lire("runtimes", "available")["runtimes"] if r["platform"] == "iOS"]
+if not types or not runtimes:
+    sys.exit(f"ni modèle « {motif.pattern} » ni iOS sur ce Mac")
+type_ = types[-1]
+nom = f"{prefixe} {type_['name']}"
 for liste in lire("devices", "available")["devices"].values():
     for d in liste:
         if d["name"] == nom:
             print(d["udid"]); sys.exit()
-types = [t for t in lire("devicetypes")["devicetypes"] if motif in t["name"]]
-runtimes = [r for r in lire("runtimes", "available")["runtimes"] if r["platform"] == "iOS"]
-if not types or not runtimes:
-    sys.exit(f"ni modèle « {motif} » ni iOS sur ce Mac")
-type_ = types[-1]
 runtime = sorted(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")])[-1]
-sys.stderr.write(f"création de « {nom} » : {type_['name']}, iOS {runtime['version']}\n")
+sys.stderr.write(f"création de « {nom} » : iOS {runtime['version']}\n")
 print(subprocess.run(["xcrun", "simctl", "create", nom, type_["identifier"], runtime["identifier"]],
                      capture_output=True, text=True, check=True).stdout.strip())
 PY
@@ -44,8 +51,8 @@ PY
 rm -rf Vitrine
 for appareil in iphone ipad; do
   case "$appareil" in
-    iphone) udid="$(simulateur "Vitrine iPhone" "Pro Max")" ;;
-    ipad) udid="$(simulateur "Vitrine iPad" "iPad Pro 13")" ;;
+    iphone) udid="$(simulateur Vitrine '^iPhone \d+ Pro Max$')" taille="1320 2868" ;;
+    ipad) udid="$(simulateur Vitrine '^iPad Pro 13')" taille="2064 2752" ;;
   esac
   echo "== $appareil : $udid"
   sortie="$IOS/Vitrine/$appareil"
@@ -64,7 +71,14 @@ for appareil in iphone ipad; do
     sips -s format jpeg -s formatOptions 92 "$png" --out "${png%.png}.jpg" >/dev/null
     rm "$png"
   done
-  for jpg in "$sortie"/fr/*.jpg; do
-    echo "   $(basename "$jpg") $(sips -g pixelWidth -g pixelHeight "$jpg" | awk '/pixel/{printf "%s ", $2}')"
+  # La taille qu'attend l'emplacement d'App Store Connect (iPhone 6,9 pouces, iPad 13 pouces),
+  # vérifiée ici : une autre taille n'y est refusée qu'à la demande de revue (SPEC_MISMATCH).
+  for jpg in "$sortie"/*/*.jpg; do
+    lue="$(sips -g pixelWidth -g pixelHeight "$jpg" | awk '/pixel/{print $2}' | xargs)"
+    if [[ "$lue" != "$taille" ]]; then
+      echo "$jpg : $lue au lieu de $taille" >&2
+      exit 1
+    fi
   done
+  echo "   $(find "$sortie" -name '*.jpg' | wc -l | xargs) captures en ${taille/ / x }"
 done
