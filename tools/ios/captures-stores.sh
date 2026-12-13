@@ -16,33 +16,44 @@ fi
 cd "$IOS"
 xcodegen generate --quiet
 
-# Le plus récent simulateur dont le nom commence ainsi.
+# Un simulateur à soi pour chaque appareil, créé au besoin depuis le plus récent modèle
+# d'Xcode dont le nom contient le motif (« Pro Max », « iPad Pro 13 ») et le plus récent
+# iOS : les noms des simulateurs livrés changent à chaque version d'Xcode.
 simulateur() {
-  xcrun simctl list devices available -j | python3 -c '
-import json, sys
-prefixe = sys.argv[1]
-d = json.load(sys.stdin)["devices"]
-noms = sorted({x["name"] for k, v in d.items() if "iOS" in k for x in v if x["name"].startswith(prefixe)})
-print(noms[-1] if noms else "")' "$1"
+  python3 - "$1" "$2" <<'PY'
+import json, subprocess, sys
+nom, motif = sys.argv[1], sys.argv[2]
+def lire(*a):
+    return json.loads(subprocess.run(["xcrun", "simctl", "list", *a, "-j"], capture_output=True, check=True).stdout)
+for liste in lire("devices", "available")["devices"].values():
+    for d in liste:
+        if d["name"] == nom:
+            print(d["udid"]); sys.exit()
+types = [t for t in lire("devicetypes")["devicetypes"] if motif in t["name"]]
+runtimes = [r for r in lire("runtimes", "available")["runtimes"] if r["platform"] == "iOS"]
+if not types or not runtimes:
+    sys.exit(f"ni modèle « {motif} » ni iOS sur ce Mac")
+type_ = types[-1]
+runtime = sorted(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")])[-1]
+sys.stderr.write(f"création de « {nom} » : {type_['name']}, iOS {runtime['version']}\n")
+print(subprocess.run(["xcrun", "simctl", "create", nom, type_["identifier"], runtime["identifier"]],
+                     capture_output=True, text=True, check=True).stdout.strip())
+PY
 }
 
 rm -rf Vitrine
 for appareil in iphone ipad; do
   case "$appareil" in
-    iphone) nom="$(simulateur "iPhone 17 Pro Max")"; [[ -n "$nom" ]] || nom="$(simulateur "iPhone 16 Pro Max")" ;;
-    ipad) nom="$(simulateur "iPad Pro 13")" ;;
+    iphone) udid="$(simulateur "Vitrine iPhone" "Pro Max")" ;;
+    ipad) udid="$(simulateur "Vitrine iPad" "iPad Pro 13")" ;;
   esac
-  if [[ -z "$nom" ]]; then
-    echo "Pas de simulateur pour $appareil sur ce Mac." >&2
-    exit 1
-  fi
-  echo "== $appareil : $nom"
+  echo "== $appareil : $udid"
   sortie="$IOS/Vitrine/$appareil"
   mkdir -p "$sortie"
   TEST_RUNNER_GHOSTCAL_VITRINE="$sortie" xcodebuild test \
     -project Ghostcal.xcodeproj \
     -scheme Vitrine \
-    -destination "platform=iOS Simulator,name=$nom" \
+    -destination "platform=iOS Simulator,id=$udid" \
     -derivedDataPath .build/DerivedData \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
     >"$sortie/xcodebuild.log" 2>&1 || {
