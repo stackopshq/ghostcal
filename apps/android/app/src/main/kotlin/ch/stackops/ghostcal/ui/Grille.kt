@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.max
 import ch.stackops.ghostcal.Couloirs
 import ch.stackops.ghostcal.HeuresDuJour
@@ -139,9 +140,12 @@ private fun JourneesEntieres(m: Modele, jours: List<LocalDate>, ouvrir: (LigneDA
             Text(
                 androidx.compose.ui.res.stringResource(ch.stackops.ghostcal.R.string.journee),
                 Modifier.width(GOUTTIERE).padding(end = 6.dp),
-                style = MaterialTheme.typography.labelSmall,
+                // Sur une ligne : « Journée » se coupait en « Journé / e » dans la gouttière.
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                maxLines = 1,
+                softWrap = false,
             )
             for (lignes in parJour) {
                 Column(Modifier.weight(1f).padding(horizontal = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

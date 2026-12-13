@@ -1,6 +1,7 @@
 package ch.stackops.ghostcal.ui
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -93,6 +94,7 @@ fun Racine(m: Modele, empreinte: Empreinte, apparence: Apparence, changerDAppare
  * La navigation adaptative du guide M3 : barre en bas sur un téléphone (classe compacte,
  * moins de 600 dp), rail sur le côté au-delà (tablette, pliable ouvert, paysage).
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, changerDApparence: (Apparence) -> Unit) {
     var ici by rememberSaveable { mutableStateOf(Destination.AGENDA) }
@@ -139,7 +141,9 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
         },
     ) { marges ->
         if (large) {
-            Row(Modifier.fillMaxSize().padding(marges)) {
+            // consumeWindowInsets : les Scaffold des écrans ne remettent pas la barre d'état par-dessus
+            // celle-ci (une bande vide sous la barre d'état, en haut de chaque écran).
+            Row(Modifier.fillMaxSize().padding(marges).consumeWindowInsets(marges)) {
                 NavigationRail {
                     for (d in Destination.entries) {
                         NavigationRailItem(ici == d, { if (ici == d) sousPage = null; ici = d }, { Icon(d.icone, null) }, label = { Text(stringResource(d.nom)) })
@@ -148,7 +152,7 @@ private fun Accueil(m: Modele, empreinte: Empreinte, apparence: Apparence, chang
                 contenu(Modifier.weight(1f))
             }
         } else {
-            contenu(Modifier.fillMaxSize().padding(marges))
+            contenu(Modifier.fillMaxSize().padding(marges).consumeWindowInsets(marges))
         }
     }
 

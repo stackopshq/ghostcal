@@ -82,4 +82,5 @@ apps/ios/GhostcalCrypto.xcframework/
 apps/ios/TestResults/
 apps/ios/.build/
 apps/ios/Vitrine/
+apps/android/vitrine/
 apps/ios/Release/

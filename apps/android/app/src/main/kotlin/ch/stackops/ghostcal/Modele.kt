@@ -277,6 +277,18 @@ class Modele(app: Application) : AndroidViewModel(app) {
 
     fun invalider() { periodeChargee = null }
 
+    /** La vitrine des captures (Vitrine.kt) : l'agenda ouvert sur des lignes posées, sans serveur. */
+    fun vitrine(v: VueDAgenda, anglais: Boolean) {
+        calendriers = Vitrine.calendriers(anglais)
+        lignes = Vitrine.lignes(anglais)
+        date = Vitrine.lundi
+        vue = v
+        periodeChargee = LocalDate.MIN to LocalDate.MAX
+        organisationChargee = organisation
+        charge = true
+        etat = EtatDeSession.OUVERT
+    }
+
     private var derniereLigneDuWidget: Pair<Instant, Instant>? = null
 
     /** Dépose les prochains jours pour le widget ; garde les tâches déjà déposées. */

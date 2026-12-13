@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Seulement dans les builds de mise au point : l'application publiée n'en contient rien.
 /// Lancée avec `-vitrine <vue>` (jour, semaine, mois, annee, liste, connexion). Les
-/// événements tombent la semaine prochaine : aucune n'y est « aujourd'hui », la grille se
+/// événements tombent dans quinze jours : aucune n'y est « aujourd'hui », la grille se
 /// place donc sur le premier événement et pas sur l'heure où tourne la CI.
 enum Vitrine {
     static var ecran: String? {
@@ -21,7 +21,9 @@ enum Vitrine {
         var cal = Calendar.current
         cal.firstWeekday = 2
         let debut = cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
-        return cal.date(byAdding: .day, value: 7, to: debut) ?? debut
+        // Dans quinze jours : une semaine qui commence le dimanche (en anglais) ne contient
+        // alors jamais aujourd'hui.
+        return cal.date(byAdding: .day, value: 14, to: debut) ?? debut
     }()
 
     static func calendriers() -> [Calendrier] {
