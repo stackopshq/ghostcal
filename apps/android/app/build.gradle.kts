@@ -30,8 +30,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // L'application Flutter est arrivée à 15 : Play exige un numéro plus grand.
-        versionCode = 100
-        versionName = "2.0.0"
+        versionCode = 101
+        versionName = "2.0.1"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
