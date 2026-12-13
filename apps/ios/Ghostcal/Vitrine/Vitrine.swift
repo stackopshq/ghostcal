@@ -27,10 +27,11 @@ enum Vitrine {
     static func calendriers() -> [Calendrier] {
         let perso = anglais ? "Personal" : "Personnel"
         let travail = anglais ? "Work" : "Travail"
+        let famille = anglais ? "Family" : "Famille"
         return [
-            #"{"id": "perso", "name": "\#(perso)", "color": "#34C759", "is_default": true}"#,
-            #"{"id": "travail", "name": "\#(travail)", "color": "#5E5CE6"}"#,
-            #"{"id": "famille", "name": "\#(anglais ? "Family" : "Famille")", "color": "#FF9F0A"}"#,
+            ##"{"id": "perso", "name": "\##(perso)", "color": "#34C759", "is_default": true}"##,
+            ##"{"id": "travail", "name": "\##(travail)", "color": "#5E5CE6"}"##,
+            ##"{"id": "famille", "name": "\##(famille)", "color": "#FF9F0A"}"##,
         ].compactMap { try? Calendrier(JSONValue.decoder(Data($0.utf8))) }
     }
 
