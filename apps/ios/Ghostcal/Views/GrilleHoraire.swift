@@ -44,7 +44,9 @@ struct GrilleHoraire: View {
 
     private var enTeteDesJours: some View {
         HStack(spacing: 0) {
-            Color.clear.frame(width: gouttiere)
+            // Hauteur nulle : un Color prend toute la hauteur offerte, et la VStack donnait
+            // alors la moitié de l'écran à cet en-tête, la grille tassée en bas.
+            Color.clear.frame(width: gouttiere, height: 0)
             ForEach(jours, id: \.self) { jour in
                 let aujourdhui = calendrier.isDateInToday(jour)
                 Button {
@@ -68,6 +70,7 @@ struct GrilleHoraire: View {
             }
         }
         .padding(.vertical, 6)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
