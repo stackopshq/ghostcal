@@ -94,8 +94,17 @@ export async function deriveKey(passphrase: string, salt: Bytes): Promise<Bytes>
 
 export type SerializedKeypair = { publicKey: string; privateKey: string };
 
-/** Generate an X25519 keypair. Public key is raw (32 bytes); private key is PKCS#8 — both base64. */
+/**
+ * Generate the keypair every new key uses: hybrid X25519 + ML-KEM-768 (post-quantum), so what is
+ * sealed to it today stays closed to a future quantum computer. Every client opens `v: 2` since
+ * ghostsuite!103; older keys stay classic until their org rotates (ADR-0007).
+ */
 export async function generateKeypair(): Promise<SerializedKeypair> {
+  return generateHybridKeypair();
+}
+
+/** A classic X25519 keypair, for tests of the keys made before the hybrid ones. */
+export async function generateClassicKeypair(): Promise<SerializedKeypair> {
   await ready();
   const kp = core.generateKeypair();
   try {
