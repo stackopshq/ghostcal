@@ -1,0 +1,9 @@
+# Produits par tools/android/build-jni.sh : liaisons Kotlin et bibliothèques natives.
+/generated/
+.gradle/
+build/
+local.properties
+key.properties
+*.jks
+.idea/
+*.iml

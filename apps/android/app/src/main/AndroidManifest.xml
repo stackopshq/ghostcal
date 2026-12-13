@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- L'agenda parle au serveur que l'utilisateur choisit. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Les rappels des rendez-vous, demandés au moment où on les active. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".ApplicationGhostcal"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Ghostcal"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/regles_de_sauvegarde"
+        android:dataExtractionRules="@xml/regles_de_sauvegarde"
+        android:usesCleartextTraffic="false"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/securite_reseau">
+
+        <!-- La langue choisie, rangée par AppCompat et par lui seul (comme GhostPass). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <activity
+            android:name=".ActivitePrincipale"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Ghostcal">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".RecepteurDeRappel"
+            android:exported="false" />
+        <receiver
+            android:name=".widget.RecepteurDuWidget"
+            android:exported="true"
+            android:label="@string/widget_nom">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_agenda" />
+        </receiver>
+    </application>
+</manifest>

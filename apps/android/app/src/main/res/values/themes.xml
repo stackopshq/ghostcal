@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le thème de la fenêtre, avant que Compose ne dessine : le fond sombre de la suite,
+         pour qu'aucun éclair blanc ne précède le premier écran. -->
+    <style name="Theme.Ghostcal" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="fond">#FF0D1515</color>
+</resources>
