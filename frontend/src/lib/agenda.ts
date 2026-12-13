@@ -34,6 +34,7 @@ export type AgendaItem = {
   title: string | null; // cleartext label (bookings/external)
   read_only: boolean;
   reminder_minutes: number | null; // minutes before start to alert (events only)
+  reminders_minutes?: number[]; // every reminder (up to three), the first one included
   // Details of a subscribed feed's event (room, teacher, notes), shown read-only.
   location?: string | null;
   description?: string | null;
@@ -49,6 +50,9 @@ export type EventInput = {
   exdates?: string[];
   content?: string | null;
   reminder_minutes?: number | null;
+  // Up to three. Sent, it wins over `reminder_minutes`; left out, the server keeps the
+  // reminders after the first as they are.
+  reminders_minutes?: number[];
 };
 
 export type EventDetail = {
@@ -62,7 +66,17 @@ export type EventDetail = {
   exdates: string[];
   content: string | null;
   reminder_minutes: number | null;
+  reminders_minutes?: number[];
 };
+
+/** Every reminder of an event or agenda line, whichever the server sent. */
+export function remindersOf(e: {
+  reminder_minutes: number | null;
+  reminders_minutes?: number[];
+}): number[] {
+  if (e.reminders_minutes) return e.reminders_minutes;
+  return e.reminder_minutes == null ? [] : [e.reminder_minutes];
+}
 
 export function listCalendars(): Promise<CalendarRec[]> {
   return authedFetch<CalendarRec[]>("/v1/me/calendars");

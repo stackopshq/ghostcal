@@ -18,9 +18,10 @@ struct ConnexionView: View {
             Form {
                 Section {
                     VStack(spacing: 10) {
-                        Image(systemName: "calendar.badge.checkmark")
-                            .font(.system(size: 48, weight: .light))
-                            .foregroundStyle(Palette.accent)
+                        Image("Marque")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 88, height: 88)
                             .accessibilityHidden(true)
                         Text("Votre agenda, chiffré de bout en bout.")
                             .font(.subheadline)
@@ -32,7 +33,7 @@ struct ConnexionView: View {
                 }
 
                 Section {
-                    TextField("Serveur", text: $session.serveur, prompt: Text("cal.exemple.ch"))
+                    TextField("Serveur", text: $session.serveur, prompt: Text("cal.ghostsuite.cloud"))
                         .textContentType(.URL)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)

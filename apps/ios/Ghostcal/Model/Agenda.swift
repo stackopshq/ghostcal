@@ -132,7 +132,9 @@ struct DetailDEvenement: Equatable, Sendable {
     let scelle: String?
     let rrule: String?
     let exdates: [String]
-    let rappelMinutes: Int?
+    /// Jusqu'à trois rappels, en minutes avant le début ; le premier est celui que les
+    /// anciens clients connaissent sous `reminder_minutes`.
+    let rappels: [Int]
 
     var repete: Bool { !(rrule ?? "").isEmpty }
 }

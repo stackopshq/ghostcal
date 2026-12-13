@@ -31,6 +31,12 @@ class DueEvent:
     rrule: str | None
     exdates: tuple[str, ...]
     reminder_minutes: int
+    extra_reminder_minutes: tuple[int, ...] = ()
+
+    @property
+    def offsets(self) -> tuple[int, ...]:
+        """Every reminder of the event, without duplicates, first one first."""
+        return tuple(dict.fromkeys((self.reminder_minutes, *self.extra_reminder_minutes)))
 
 
 class EventReminderGateway:
@@ -39,9 +45,13 @@ class EventReminderGateway:
         raise NotImplementedError
 
     async def claim(
-        self, event_id: uuid.UUID, organization_id: uuid.UUID, occurrence_start: datetime
+        self,
+        event_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        occurrence_start: datetime,
+        minutes_before: int,
     ) -> bool:
-        """Insert the (event, occurrence) marker. Return True only if THIS call inserted it."""
+        """Insert the (event, occurrence, offset) marker. True only if THIS call inserted it."""
         raise NotImplementedError
 
 
@@ -62,26 +72,40 @@ async def dispatch_event_reminders(
     """Send reminders whose moment fell in ``(now - scan_window, now]``. Returns the count sent."""
     sent = 0
     for ev in await gateway.due_events():
-        offset = timedelta(minutes=ev.reminder_minutes)
-        # An occurrence's reminder fires at (start - offset). Look at occurrences whose reminder
-        # moment could land in this scan window.
-        window_start = now - scan_window
-        window_end = now + offset + scan_window
-        for occ in expand(_recurring(ev), window_start, window_end):
-            reminder_at = occ.start - offset
-            if not (window_start < reminder_at <= now):
-                continue
-            if not await gateway.claim(ev.event_id, ev.organization_id, occ.start):
-                continue
-            try:
-                await send_event_reminder(
-                    mailer,
-                    to=ev.owner_email,
-                    start_at=occ.start,
-                    timezone=ev.owner_timezone,
-                    minutes_before=ev.reminder_minutes,
-                )
-                sent += 1
-            except Exception:
-                logger.exception("failed to send event reminder for %s", ev.event_id)
+        for minutes in ev.offsets:
+            sent += await _dispatch_offset(gateway, mailer, ev, minutes, now, scan_window)
+    return sent
+
+
+async def _dispatch_offset(
+    gateway: EventReminderGateway,
+    mailer: EmailSender,
+    ev: DueEvent,
+    minutes: int,
+    now: datetime,
+    scan_window: timedelta,
+) -> int:
+    sent = 0
+    offset = timedelta(minutes=minutes)
+    # An occurrence's reminder fires at (start - offset). Look at occurrences whose reminder
+    # moment could land in this scan window.
+    window_start = now - scan_window
+    window_end = now + offset + scan_window
+    for occ in expand(_recurring(ev), window_start, window_end):
+        reminder_at = occ.start - offset
+        if not (window_start < reminder_at <= now):
+            continue
+        if not await gateway.claim(ev.event_id, ev.organization_id, occ.start, minutes):
+            continue
+        try:
+            await send_event_reminder(
+                mailer,
+                to=ev.owner_email,
+                start_at=occ.start,
+                timezone=ev.owner_timezone,
+                minutes_before=minutes,
+            )
+            sent += 1
+        except Exception:
+            logger.exception("failed to send event reminder for %s", ev.event_id)
     return sent

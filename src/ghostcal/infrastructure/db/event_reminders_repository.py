@@ -12,7 +12,8 @@ from ghostcal.application.event_reminders import DueEvent, EventReminderGateway
 
 _DUE = text(
     "SELECT event_id, organization_id, owner_email, owner_timezone, start_at, end_at, "
-    "timezone, rrule, exdates, reminder_minutes FROM reminder_calendar_events()"
+    "timezone, rrule, exdates, reminder_minutes, extra_reminder_minutes "
+    "FROM reminder_calendar_events()"
 )
 
 
@@ -34,18 +35,28 @@ class SqlEventReminderGateway(EventReminderGateway):
                 rrule=r.rrule,
                 exdates=tuple(str(x) for x in r.exdates),
                 reminder_minutes=r.reminder_minutes,
+                extra_reminder_minutes=tuple(r.extra_reminder_minutes or ()),
             )
             for r in rows
         ]
 
     async def claim(
-        self, event_id: uuid.UUID, organization_id: uuid.UUID, occurrence_start: datetime
+        self,
+        event_id: uuid.UUID,
+        organization_id: uuid.UUID,
+        occurrence_start: datetime,
+        minutes_before: int,
     ) -> bool:
         return bool(
             (
                 await self._session.execute(
-                    text("SELECT claim_calendar_event_reminder(:e, :o, :s) AS claimed"),
-                    {"e": str(event_id), "o": str(organization_id), "s": occurrence_start},
+                    text("SELECT claim_calendar_event_reminder(:e, :o, :s, :m) AS claimed"),
+                    {
+                        "e": str(event_id),
+                        "o": str(organization_id),
+                        "s": occurrence_start,
+                        "m": minutes_before,
+                    },
                 )
             ).scalar_one()
         )

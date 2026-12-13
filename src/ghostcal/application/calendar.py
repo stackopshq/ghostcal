@@ -74,6 +74,9 @@ class EventInput:
     exdates: tuple[str, ...] = ()
     content: str | None = None  # sealed blob
     reminder_minutes: int | None = None
+    # The reminders after the first. None leaves the stored ones as they are: a client that
+    # only knows ``reminder_minutes`` must not wipe what a newer one set.
+    extra_reminder_minutes: tuple[int, ...] | None = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +93,13 @@ class EventRecord:
     reminder_minutes: int | None
     # True when this event comes from a calendar shared with the viewer (not theirs to edit).
     read_only: bool = False
+    extra_reminder_minutes: tuple[int, ...] = ()
+
+    @property
+    def reminders(self) -> list[int]:
+        if self.reminder_minutes is None:
+            return []
+        return list(dict.fromkeys((self.reminder_minutes, *self.extra_reminder_minutes)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,6 +140,7 @@ class AgendaItem:
     title: str | None = None  # cleartext label (bookings/external)
     read_only: bool = False  # event from a calendar shared with the viewer
     reminder_minutes: int | None = None  # minutes before start to alert (events only)
+    reminders_minutes: tuple[int, ...] = ()  # every reminder, the first one included
     # Who booked (bookings only), so a row can say more than the event type's name.
     # ``invitee_private`` is a sealed box: the server carries it and cannot read it.
     invitee_name: str | None = None
@@ -407,6 +418,7 @@ async def get_agenda(
                     content=src.content,
                     read_only=src.read_only,
                     reminder_minutes=src.reminder_minutes,
+                    reminders_minutes=tuple(src.reminders),
                 )
             )
 

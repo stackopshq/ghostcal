@@ -39,6 +39,8 @@ echo "Simulateur : $SIMULATEUR"
 rm -rf TestResults
 mkdir -p TestResults
 statut=0
+# Les captures de CapturesTests : la variable passe au test par le préfixe TEST_RUNNER_.
+export TEST_RUNNER_GHOSTCAL_CAPTURES="$IOS/TestResults/captures"
 xcodebuild test \
   -project Ghostcal.xcodeproj \
   -scheme Ghostcal \

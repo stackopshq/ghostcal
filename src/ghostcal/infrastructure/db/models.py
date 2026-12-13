@@ -22,6 +22,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
     SmallInteger,
     String,
@@ -31,7 +32,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, TSTZRANGE, ExcludeConstraint
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSTZRANGE, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ghostcal.infrastructure.db.base import Base, TimestampMixin
@@ -643,6 +644,11 @@ class CalendarEvent(TimestampMixin, Base):
     zk_generation: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
     # Minutes before each occurrence to email the owner a content-less reminder; NULL = none.
     reminder_minutes: Mapped[int | None] = mapped_column()
+    # Up to two more reminders, only alongside ``reminder_minutes``. Kept apart from it so a
+    # client that only knows the single field still reads and writes the first one.
+    extra_reminder_minutes: Mapped[list[int]] = mapped_column(
+        ARRAY(Integer), default=list, server_default="{}"
+    )
 
 
 class CalendarLink(Base):

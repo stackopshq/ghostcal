@@ -61,7 +61,7 @@ struct Panneau: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(marge)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: rayon, style: .continuous))
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: rayon, style: .continuous))
     }
 }
 
@@ -78,7 +78,7 @@ struct VerreFlottant<S: Shape>: ViewModifier {
         if #available(iOS 26.0, *) {
             content.glassEffect(interactif ? .regular.interactive() : .regular, in: forme)
         } else {
-            content.background(.regularMaterial, in: forme)
+            content.background(.thinMaterial, in: forme)
         }
     }
 }
@@ -94,7 +94,7 @@ extension View {
 
     /// Les lignes d'une `List` ou d'un `Form` sur le matériau, comme les panneaux.
     func lignesSurMateriau() -> some View {
-        listRowBackground(Rectangle().fill(.regularMaterial))
+        listRowBackground(Rectangle().fill(.thinMaterial))
     }
 
     /// Un écran posé sur le fond de GhostCal, sans le fond gris des listes.

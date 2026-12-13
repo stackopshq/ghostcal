@@ -478,11 +478,12 @@ def _event(row: models.CalendarEvent, *, read_only: bool = False) -> EventRecord
         content=row.content,
         reminder_minutes=row.reminder_minutes,
         read_only=read_only,
+        extra_reminder_minutes=tuple(row.extra_reminder_minutes or ()),
     )
 
 
 def _event_values(data: EventInput) -> dict[str, object]:
-    return {
+    values: dict[str, object] = {
         "calendar_id": data.calendar_id,
         "start_at": data.start_at,
         "end_at": data.end_at,
@@ -494,3 +495,8 @@ def _event_values(data: EventInput) -> dict[str, object]:
         "content": data.content,
         "reminder_minutes": data.reminder_minutes,
     }
+    if data.reminder_minutes is None:
+        values["extra_reminder_minutes"] = []
+    elif data.extra_reminder_minutes is not None:
+        values["extra_reminder_minutes"] = list(data.extra_reminder_minutes)
+    return values

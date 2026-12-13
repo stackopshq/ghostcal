@@ -12,7 +12,10 @@ struct ReglagesView: View {
     @State private var biometrie = Biometrie.active
     @State private var demanderLaPhrase = false
     @State private var rappels = Rappels.actif
-    @AppStorage(Rappels.cleAvance) private var avance = 10
+    @AppStorage(Rappels.cleNombre) private var nombreDeRappels = 1
+    @AppStorage(Rappels.clesAvance[0]) private var avance1 = Rappels.avancesParDefaut[0]
+    @AppStorage(Rappels.clesAvance[1]) private var avance2 = Rappels.avancesParDefaut[1]
+    @AppStorage(Rappels.clesAvance[2]) private var avance3 = Rappels.avancesParDefaut[2]
     @State private var rappelsRefuses = false
 
     var body: some View {
@@ -92,14 +95,13 @@ struct ReglagesView: View {
                         })
                 )
                 if rappels {
-                    Picker("Avant le début", selection: $avance) {
-                        ForEach(Rappels.avances, id: \.self) { m in
-                            Text("\(m) min").tag(m)
-                        }
+                    Picker("Nombre de rappels", selection: $nombreDeRappels) {
+                        ForEach(1...3, id: \.self) { Text("\($0)").tag($0) }
                     }
-                    .onChange(of: avance) { _, _ in
-                        Task { await session.replanifierLesRappels() }
-                    }
+                    .pickerStyle(.segmented)
+                    choixDAvance("Premier rappel", $avance1)
+                    if nombreDeRappels >= 2 { choixDAvance("Deuxième rappel", $avance2) }
+                    if nombreDeRappels >= 3 { choixDAvance("Troisième rappel", $avance3) }
                 }
             } header: {
                 Text("Rappels")
@@ -153,6 +155,17 @@ struct ReglagesView: View {
         .onAppear {
             biometrie = Biometrie.active
             rappels = Rappels.actif
+        }
+        .onChange(of: [nombreDeRappels, avance1, avance2, avance3]) { _, _ in
+            Task { await session.replanifierLesRappels() }
+        }
+    }
+
+    private func choixDAvance(_ titre: LocalizedStringKey, _ choix: Binding<Int>) -> some View {
+        Picker(titre, selection: choix) {
+            ForEach(Rappels.avances, id: \.self) { m in
+                Text(Rappels.libelle(m) + " " + String(localized: "avant")).tag(m)
+            }
         }
     }
 

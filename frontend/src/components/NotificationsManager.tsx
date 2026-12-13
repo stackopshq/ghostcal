@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getActiveOrg } from "@/lib/auth";
-import { getAgenda } from "@/lib/agenda";
+import { getAgenda, remindersOf } from "@/lib/agenda";
 import { useI18n } from "@/lib/i18n";
 import {
   enableNotifications,
@@ -64,11 +64,12 @@ export default function NotificationsManager() {
       const to = new Date(now + 25 * 3_600_000).toISOString();
       const agenda = await getAgenda(from, to);
       for (const it of agenda) {
-        if (it.source !== "event" || it.reminder_minutes == null || !it.content)
-          continue;
-        const reminderAt =
-          new Date(it.start).getTime() - it.reminder_minutes * 60_000;
-        if (!fresh(reminderAt)) continue;
+        if (it.source !== "event" || !it.content) continue;
+        // Up to three reminders: the one whose moment just arrived, if any.
+        const due = remindersOf(it).find((m) =>
+          fresh(new Date(it.start).getTime() - m * 60_000),
+        );
+        if (due == null) continue;
         let title = t("calendar.untitled");
         try {
           title =
@@ -78,7 +79,7 @@ export default function NotificationsManager() {
           continue;
         }
         notifyOnce(
-          `ev:${it.event_id}:${it.start}`,
+          `ev:${it.event_id}:${it.start}:${due}`,
           `${t("notify.eventPrefix")} ${title}`,
           `${t("notify.at")} ${hm(it.start, locale)}`,
         );

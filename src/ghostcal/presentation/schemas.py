@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import date, datetime, time
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
@@ -909,6 +909,11 @@ class EventIn(BaseModel):
     # Sealed {title, description, location} — encrypted in the browser; the server never reads it.
     content: str | None = Field(default=None, max_length=16384)
     reminder_minutes: int | None = Field(default=None, ge=0, le=40320)
+    # Up to three reminders. When given, it wins over ``reminder_minutes``; when left out, the
+    # reminders after the first are kept as stored (older clients only send the single field).
+    reminders_minutes: list[Annotated[int, Field(ge=0, le=40320)]] | None = Field(
+        default=None, max_length=3
+    )
 
     _v_tz = field_validator("timezone")(_validate_timezone)
     _v_rrule = field_validator("rrule")(_validate_rrule)
@@ -926,6 +931,7 @@ class EventOut(BaseModel):
     exdates: list[str]
     content: str | None
     reminder_minutes: int | None
+    reminders_minutes: list[int] = Field(default_factory=list)
 
 
 class AgendaItemOut(BaseModel):
@@ -939,6 +945,7 @@ class AgendaItemOut(BaseModel):
     title: str | None = None
     read_only: bool = False
     reminder_minutes: int | None = None
+    reminders_minutes: list[int] = Field(default_factory=list)
     # Qui a réservé, pour les lignes `booking`. `invitee_private` est un sceau que le
     # serveur transporte sans pouvoir le lire ; l'hôte l'ouvre chez lui. Champ distinct de
     # `content`, qui porte l'enveloppe d'un **événement** et n'a pas la même forme :

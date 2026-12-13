@@ -132,10 +132,12 @@ struct AgendaView: View {
     private var titre: String {
         let d = modele.date
         switch modele.vue {
+        // Court : entre « Aujourd'hui » et les trois boutons, iOS cache un titre qui ne tient
+        // pas (« décembre 2026 » disparaissait en semaine et en mois).
         case .jour:
-            return d.formatted(.dateTime.weekday(.wide).day().month(.wide))
+            return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         case .semaine, .mois:
-            return d.formatted(.dateTime.month(.wide).year())
+            return d.formatted(.dateTime.month(.abbreviated).year())
         case .annee:
             return d.formatted(.dateTime.year())
         case .liste:
