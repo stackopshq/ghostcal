@@ -354,10 +354,34 @@ ios-testeurs:
   script:
     - . tools/ios/asc-key.sh && python3 tools/ios/testflight.py "${BUILD:-}"
 
+# The store screenshots (tools/ios/captures-stores.sh: the Vitrine scheme on a 6.9" iPhone and
+# a 13" iPad, French and English), by hand, to look at before submitting.
+ios-captures:
+  stage: publish
+  extends: .mac-ios
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - when: never
+  needs: []
+  timeout: 60m
+  script:
+    - ./tools/ios/captures-stores.sh
+  artifacts:
+    when: always
+    paths:
+      - apps/ios/Vitrine
+    expire_in: 30 days
+
 # The version of project.yml to App Store review (tools/ios/soumission.py), by hand from main:
-# its last processed build, or BUILD=<number>. SOUMETTRE=non prepares without sending.
+# its last processed build, or BUILD=<number>, with the screenshots made again just before.
+# SOUMETTRE=non prepares without sending.
 ios-soumission:
   stage: publish
+  extends: .mac-ios
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
@@ -366,11 +390,16 @@ ios-soumission:
       allow_failure: true
     - when: never
   needs: []
-  tags: [macos]
-  timeout: 15m
+  timeout: 75m
   interruptible: false
   script:
-    - . tools/ios/asc-key.sh && python3 tools/ios/soumission.py "${BUILD:-}"
+    - ./tools/ios/captures-stores.sh
+    - . tools/ios/asc-key.sh && CAPTURES="$CI_PROJECT_DIR/apps/ios/Vitrine" python3 tools/ios/soumission.py "${BUILD:-}"
+  artifacts:
+    when: always
+    paths:
+      - apps/ios/Vitrine
+    expire_in: 30 days
 
 # The suite's brand charter, measured on ghostcal only (BRAND_SCAN_ONLY): the
 # whole fleet is ghostsuite's daily job, and an MR here must not turn red on

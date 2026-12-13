@@ -11,15 +11,18 @@ recopie.
     tools/ios/soumission.py 17       # le build 17
 
 WHATS_NEW_FR / WHATS_NEW_EN remplacent les textes par défaut. SOUMETTRE=non prépare tout
-sans envoyer. Clé : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (asc-key.sh).
+sans envoyer. CAPTURES=<dossier> (la sortie de captures-stores.sh : iphone|ipad/fr|en/*.jpg)
+remplace les captures de chaque langue. Clé : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (asc-key.sh).
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 import pathlib
 import re
 import sys
+import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from testflight import BUNDLE, Refus, appel
@@ -49,6 +52,86 @@ NOUVEAUTES = {
         "- Post-quantum encryption (X25519 + ML-KEM-768) for new keys"
     ),
 }
+
+
+# Le type d'écran d'App Store Connect de chaque appareil de captures-stores.sh :
+# 6,9 pouces (1320 x 2868) et iPad 13 pouces (2064 x 2752).
+ECRANS = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
+
+
+def envoyer_une_capture(jeu: str, f: pathlib.Path) -> None:
+    octets = f.read_bytes()
+    cree = appel(
+        "POST",
+        "/appScreenshots",
+        {
+            "data": {
+                "type": "appScreenshots",
+                "attributes": {"fileName": f.name, "fileSize": len(octets)},
+                "relationships": {
+                    "appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu}}
+                },
+            }
+        },
+    )["data"]
+    for op in cree["attributes"]["uploadOperations"]:
+        morceau = octets[op["offset"] : op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], data=morceau, method=op["method"])
+        for h in op.get("requestHeaders") or []:
+            req.add_header(h["name"], h["value"])
+        with urllib.request.urlopen(req, timeout=120):
+            pass
+    appel(
+        "PATCH",
+        f"/appScreenshots/{cree['id']}",
+        {
+            "data": {
+                "type": "appScreenshots",
+                "id": cree["id"],
+                "attributes": {
+                    "uploaded": True,
+                    "sourceFileChecksum": hashlib.md5(octets).hexdigest(),
+                },
+            }
+        },
+    )
+
+
+def envoyer_les_captures(localisation: str, langue: str, dossier: pathlib.Path) -> None:
+    jeux = {
+        j["attributes"]["screenshotDisplayType"]: j["id"]
+        for j in appel(
+            "GET", f"/appStoreVersionLocalizations/{localisation}/appScreenshotSets?limit=50"
+        )["data"]
+    }
+    for appareil, type_ in ECRANS.items():
+        fichiers = sorted((dossier / appareil / langue).glob("*.jpg"))
+        if not fichiers:
+            continue
+        if type_ in jeux:
+            jeu = jeux[type_]
+            anciennes = appel("GET", f"/appScreenshotSets/{jeu}/appScreenshots?limit=50")["data"]
+            for ancienne in anciennes:
+                appel("DELETE", f"/appScreenshots/{ancienne['id']}")
+        else:
+            jeu = appel(
+                "POST",
+                "/appScreenshotSets",
+                {
+                    "data": {
+                        "type": "appScreenshotSets",
+                        "attributes": {"screenshotDisplayType": type_},
+                        "relationships": {
+                            "appStoreVersionLocalization": {
+                                "data": {"type": "appStoreVersionLocalizations", "id": localisation}
+                            }
+                        },
+                    }
+                },
+            )["data"]["id"]
+        for f in fichiers:
+            envoyer_une_capture(jeu, f)
+        print(f"   captures {langue} {appareil} : {len(fichiers)}")
 
 
 def version_du_projet() -> str:
@@ -144,6 +227,9 @@ def main(numero: str | None) -> None:
             print(f"   nouveautés {langue}")
         except Refus as e:
             print(f"   nouveautés {langue} refusées ({e.code}), laissées telles quelles")
+        if os.environ.get("CAPTURES"):
+            dossier = pathlib.Path(os.environ["CAPTURES"])
+            envoyer_les_captures(loc["id"], "fr" if langue.startswith("fr") else "en", dossier)
 
     try:
         detail = appel("GET", f"/appStoreVersions/{vid}/appStoreReviewDetail")["data"]

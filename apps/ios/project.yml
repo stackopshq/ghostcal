@@ -99,7 +99,29 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Ghostcal.app/Ghostcal
         BUNDLE_LOADER: $(TEST_HOST)
 
+  # Les captures des boutiques (UITests/VitrineTests.swift), dans leur propre schéma : les
+  # tests de tous les jours ne lancent pas l'application vingt fois.
+  GhostcalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Ghostcal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.stackops.ghostcal.uitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Ghostcal
+
 schemes:
+  Vitrine:
+    build:
+      targets:
+        Ghostcal: all
+        GhostcalUITests: [test]
+    test:
+      targets: [GhostcalUITests]
   Ghostcal:
     build:
       targets:
