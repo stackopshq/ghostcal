@@ -61,6 +61,12 @@ class ActivitePrincipale : AppCompatActivity() {
     override fun onCreate(etat: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(etat)
+        val debogable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        intent.getStringExtra("vitrine")?.takeIf { debogable && etat == null }?.let { v ->
+            runCatching { VueDAgenda.valueOf(v.uppercase()) }.getOrNull()?.let { vue ->
+                modele.vitrine(vue, intent.getStringExtra("langue") == "en")
+            }
+        }
         setContent {
             var apparence by remember {
                 mutableStateOf(runCatching { Apparence.valueOf(modele.preferences.apparence) }.getOrDefault(Apparence.SYSTEME))

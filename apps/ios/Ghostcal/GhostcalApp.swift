@@ -6,10 +6,22 @@ struct GhostcalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Racine()
-                .environmentObject(session)
-                .tint(Palette.accent)
+            #if DEBUG
+            if let ecran = Vitrine.ecran {
+                VitrineView(ecran: ecran)
+            } else {
+                racine
+            }
+            #else
+            racine
+            #endif
         }
+    }
+
+    private var racine: some View {
+        Racine()
+            .environmentObject(session)
+            .tint(Palette.accent)
     }
 }
 
