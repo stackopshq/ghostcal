@@ -354,6 +354,24 @@ ios-testeurs:
   script:
     - . tools/ios/asc-key.sh && python3 tools/ios/testflight.py "${BUILD:-}"
 
+# The version of project.yml to App Store review (tools/ios/soumission.py), by hand from main:
+# its last processed build, or BUILD=<number>. SOUMETTRE=non prepares without sending.
+ios-soumission:
+  stage: publish
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - when: never
+  needs: []
+  tags: [macos]
+  timeout: 15m
+  interruptible: false
+  script:
+    - . tools/ios/asc-key.sh && python3 tools/ios/soumission.py "${BUILD:-}"
+
 # The suite's brand charter, measured on ghostcal only (BRAND_SCAN_ONLY): the
 # whole fleet is ghostsuite's daily job, and an MR here must not turn red on
 # drift its author cannot fix. ghostsuite allows this project's job token.
