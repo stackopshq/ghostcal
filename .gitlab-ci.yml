@@ -617,7 +617,7 @@ release-github:
       if [ "$code" = 201 ]; then
         echo "Release created: https://github.com/${GITHUB_REPO}/releases/tag/${CI_COMMIT_TAG}"
         case "$CI_COMMIT_TAG" in
-          mobile-v*) echo "Next, from the Mac: gh release upload ${CI_COMMIT_TAG} --repo ${GITHUB_REPO} <files>" ;;
+          mobile-v*) echo "Next: macos-dmg builds, notarizes and attaches the macOS image." ;;
         esac
       elif [ "$code" = 422 ] && grep -q already_exists response.json; then
         # Retried, or created by hand: never overwritten.
@@ -625,3 +625,130 @@ release-github:
       else
         echo "GitHub answered ${code}:"; cat response.json; exit 1
       fi
+
+# ─── GhostCal pour macOS, publiée par la CI (docs/macos.md) ───
+#
+# Sur une étiquette `mobile-vX.Y.Z`, après `release-github` :
+# - `macos-dmg` construit, signe en Developer ID, notarise et agrafe l'application puis l'image
+#   (tools/macos/construire-dmg.sh), et les joint à la Release GitHub ;
+# - `macos-appcast`, manuel, signe l'image avec la clé Sparkle et l'inscrit en tête de
+#   ghostsuite.cloud/ghostcal/appcast.xml. Manuel parce que c'est CE geste qui pousse le
+#   binaire à tout le parc installé : il attend un accord, comme à la main.
+#
+# Variables, protégées et masquées (seules les étiquettes protégées les voient) :
+#   MACOS_DEVID_P12_B64, MACOS_DEVID_P12_PASSWORD   le « Developer ID Application » en .p12
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_B64          déjà là pour iOS : notarisation et profils
+#   GITHUB_RELEASE_TOKEN                            pour joindre l'image à la Release
+#   SPARKLE_ED_KEY                                  la clé privée Sparkle (kv/ghostcal/sparkle)
+#   GHOSTSUITE_PUSH_TOKEN                           jeton d'accès du projet ghostsuite (write_repository)
+.mac-flutter:
+  tags: [macos]
+  interruptible: false
+  before_script:
+    - export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+    - |
+      for outil in git xcodebuild xcrun pod cargo python3 curl; do
+        command -v "$outil" >/dev/null || { echo "$outil introuvable sur ce runner"; exit 1; }
+      done
+    # Flutter pour le compte du runner, une fois par version, vérifié contre la somme que
+    # publie Google dans son index des versions.
+    - |
+      set -eu
+      sdk="$HOME/flutter-sdk/$FLUTTER_VERSION"
+      if [ ! -x "$sdk/flutter/bin/flutter" ]; then
+        archive="flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+        base=https://storage.googleapis.com/flutter_infra_release/releases
+        somme="$(curl -sSfL --retry 5 "$base/releases_macos.json" | python3 -c '
+      import json, sys
+      nom = sys.argv[1]
+      print(next(r["sha256"] for r in json.load(sys.stdin)["releases"] if r["archive"].endswith("/" + nom)))' "$archive")"
+        curl -sSfL --retry 5 -o "/tmp/$archive" "$base/stable/macos/$archive"
+        echo "$somme  /tmp/$archive" | shasum -a 256 -c -
+        mkdir -p "$sdk" && ditto -x -k "/tmp/$archive" "$sdk" && rm "/tmp/$archive"
+      fi
+      export PATH="$sdk/flutter/bin:$PATH"
+      flutter --disable-analytics >/dev/null
+      flutter --version | sed -n 1p
+    - export PATH="$HOME/flutter-sdk/$FLUTTER_VERSION/flutter/bin:$PATH"
+    # Le cœur Rust de l'application est pris dans la suite, à côté du produit
+    # (apps/mobile/rust/Cargo.toml : ../../../../suite).
+    - rm -rf "$CI_PROJECT_DIR/../suite"
+    - git clone --depth 1 --quiet "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/stackopsplatform/products/ghostsuite/ghostsuite.git" "$CI_PROJECT_DIR/../suite"
+
+macos-dmg:
+  extends: .mac-flutter
+  stage: publish
+  needs: [release-github]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^mobile-v/
+  timeout: 90m
+  variables:
+    GITHUB_REPO: stackopshq/ghostcal
+  script:
+    - tools/macos/construire-dmg.sh
+    - |
+      set -eu
+      [ -n "${GITHUB_RELEASE_TOKEN:-}" ] || { echo "GITHUB_RELEASE_TOKEN manque : l'image reste en artefact."; exit 1; }
+      umask 077
+      entetes="$(mktemp)"
+      trap 'rm -f "$entetes"' EXIT
+      printf 'Authorization: Bearer %s\nAccept: application/vnd.github+json\nX-GitHub-Api-Version: 2022-11-28\n' \
+        "$GITHUB_RELEASE_TOKEN" > "$entetes"
+      id="$(curl -sSf -H @"$entetes" "https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${CI_COMMIT_TAG}" \
+        | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+      for f in apps/mobile/build/dmg/*.dmg apps/mobile/build/dmg/*.sha256; do
+        code="$(curl -sS -o reponse.json -w '%{http_code}' -X POST -H @"$entetes" \
+          -H "Content-Type: application/octet-stream" --data-binary @"$f" \
+          "https://uploads.github.com/repos/${GITHUB_REPO}/releases/${id}/assets?name=$(basename "$f")")"
+        case "$code" in
+          201) echo "joint : $(basename "$f")" ;;
+          422) echo "$(basename "$f") est déjà jointe : laissée telle quelle" ;;
+          *) echo "GitHub a répondu $code pour $(basename "$f") :"; cat reponse.json; exit 1 ;;
+        esac
+      done
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - apps/mobile/build/dmg/
+      - apps/mobile/macos/Pods/Sparkle/bin/sign_update
+
+macos-appcast:
+  stage: publish
+  needs: [macos-dmg]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^mobile-v/
+      when: manual
+  interruptible: false
+  tags: [macos]
+  script:
+    - |
+      set -eu
+      for nom in SPARKLE_ED_KEY GHOSTSUITE_PUSH_TOKEN; do
+        [ -n "$(eval echo "\${$nom:-}")" ] || { echo "$nom manque : rien n'est publié."; exit 1; }
+      done
+      dmg="$(ls apps/mobile/build/dmg/*.dmg)"
+      nom="$(basename "$dmg")"
+      version="${CI_COMMIT_TAG#mobile-v}"
+      # L'image doit se télécharger sans jeton, comme chez un client, et être celle-ci.
+      url="https://github.com/stackopshq/ghostcal/releases/download/${CI_COMMIT_TAG}/${nom}"
+      curl -sSfL --retry 5 -o /tmp/servie.dmg "$url"
+      cmp -s /tmp/servie.dmg "$dmg" || { echo "$url ne sert pas l'image de ce pipeline"; exit 1; }
+      umask 077
+      cle="$(mktemp)"
+      trap 'rm -f "$cle" /tmp/servie.dmg' EXIT
+      printf '%s' "$SPARKLE_ED_KEY" > "$cle"
+      signature="$(apps/mobile/macos/Pods/Sparkle/bin/sign_update --ed-key-file "$cle" "$dmg")"
+      suite="$(mktemp -d)"
+      git clone --depth 1 --quiet "https://oauth2:${GHOSTSUITE_PUSH_TOKEN}@${CI_SERVER_HOST}/stackopsplatform/products/ghostsuite/ghostsuite.git" "$suite"
+      python3 tools/macos/appcast.py "$suite/site/static/ghostcal/appcast.xml" "$dmg" "$signature" "docs/releases/${CI_COMMIT_TAG}.md"
+      # Le lien de téléchargement de la page GhostCal, et la taille qu'elle annonce.
+      mo="$(( ($(stat -f %z "$dmg") + 524288) / 1048576 ))"
+      for page in "$suite"/site/content/ghostcal.fr.md "$suite"/site/content/ghostcal.en.md; do
+        sed -E -i '' "s#releases/download/mobile-v[0-9.]+/GhostCal-[0-9.]+\.dmg\) \([0-9]+ (Mo|MB)\)#releases/download/${CI_COMMIT_TAG}/${nom}) (${mo} \1)#" "$page"
+      done
+      git -C "$suite" -c user.name="GhostCal CI" -c user.email="ci@ghostsuite.cloud" \
+        commit -qam "feat(site): GhostCal ${version} pour macOS, entrée d'appcast signée par la CI (${CI_PIPELINE_URL})"
+      git -C "$suite" push -q origin HEAD:main
+      echo "appcast et page publiés : GhostCal ${version} sera proposée au parc à sa prochaine vérification"
+

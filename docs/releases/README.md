@@ -26,11 +26,12 @@ l'étiquette ne correspond pas à `pyproject.toml`.
    peuvent : l'étiquette est protégée, et c'est ce qui lui donne le jeton GitHub.
 3. Le job `release-github` crée la Release, intitulée `GhostCal 1.9.0 (16)`, une fois que le
    miroir a poussé l'étiquette sur GitHub.
-4. Depuis le Mac, y joindre les fichiers construits et signés :
-   `gh release upload mobile-v1.9.0 --repo stackopshq/ghostcal GhostCal-1.9.0.dmg <aab> <apk> SHA256SUMS`.
-   Pas `gh release create` : la Release existe déjà, il échouerait.
-5. Vérifier que l'image se télécharge sans jeton (`docs/macos.md`), puis seulement signer
-   l'entrée d'appcast. Sparkle ne propose rien tant qu'elle n'est pas posée.
+4. Le job `macos-dmg` construit l'application Mac, la signe en Developer ID, la notarise,
+   l'agrafe, en fait l'image et la joint à la Release (`tools/macos/construire-dmg.sh`).
+   Android ne passe plus par là : l'application Kotlin est publiée sur Google Play.
+5. Le job manuel `macos-appcast` vérifie que l'image se télécharge sans jeton, la signe avec
+   la clé Sparkle, l'inscrit en tête de l'appcast et met à jour le lien de la page GhostCal
+   du site. C'est lui qui pousse la version au parc installé : le lancer est un accord.
 
 Le job échoue s'il manque les notes ou si l'étiquette ne correspond pas au fichier de version. Il
 ne fait rien si `GITHUB_RELEASE_TOKEN` est absent, et il ne remplace pas une Release qui
