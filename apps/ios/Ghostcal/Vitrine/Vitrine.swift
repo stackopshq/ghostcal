@@ -50,7 +50,8 @@ enum Vitrine {
                 lieu: lieu, source: "ghostcal", calendrier: c, invite: nil)
         }
         return [
-            l("Revue de sprint", "Sprint review", jour: 0, h: 9, duree: 1.5, cal: "travail", lieu: "Salle Léman"),
+            l("Revue de sprint", "Sprint review", jour: 0, h: 9, duree: 1.5, cal: "travail",
+              lieu: anglais ? "Lake room" : "Salle Léman"),
             l("Déjeuner avec Camille", "Lunch with Camille", jour: 0, h: 12.5, duree: 1, cal: "perso"),
             l("Course à pied", "Run", jour: 0, h: 18, duree: 1, cal: "perso"),
             l("Point client", "Client call", jour: 1, h: 10, duree: 1, cal: "travail"),
