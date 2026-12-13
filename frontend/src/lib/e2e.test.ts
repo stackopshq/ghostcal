@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { decryptSymmetric, encryptSymmetric, fromB64, generateKeypair, openSealed, sealToPublicKey } from "@/lib/e2e";
+import {
+  decryptSymmetric,
+  encryptSymmetric,
+  fromB64,
+  generateHybridKeypair,
+  generateKeypair,
+  isHybridPublicKey,
+  openSealed,
+  sealToPublicKey,
+} from "@/lib/e2e";
 
 // Envelopes this client wrote with WebCrypto before moving to the shared core (AES-256-GCM,
 // 12-byte nonce, no `v`). Production accounts hold them: they must keep opening.
@@ -33,6 +42,18 @@ describe("e2e on the shared core", () => {
     const sealed = await sealToPublicKey(pair.publicKey, utf8("y"));
     expect(JSON.parse(sealed).v).toBe(1);
     expect(text(await openSealed(pair.privateKey, sealed))).toBe("y");
+  });
+
+  it("seals v2 to a hybrid post-quantum key, and keeps v1 for a classic one", async () => {
+    const hybrid = await generateHybridKeypair();
+    expect(await isHybridPublicKey(hybrid.publicKey)).toBe(true);
+    const sealed = await sealToPublicKey(hybrid.publicKey, utf8("pq"));
+    expect(JSON.parse(sealed).v).toBe(2);
+    expect(text(await openSealed(hybrid.privateKey, sealed))).toBe("pq");
+
+    const classic = await generateKeypair();
+    expect(await isHybridPublicKey(classic.publicKey)).toBe(false);
+    expect(await openSealed(classic.privateKey, sealed).catch(() => "refused")).toBe("refused");
   });
 
   it("refuses a wrong key instead of returning garbage", async () => {

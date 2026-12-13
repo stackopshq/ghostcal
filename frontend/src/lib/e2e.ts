@@ -105,6 +105,26 @@ export async function generateKeypair(): Promise<SerializedKeypair> {
   }
 }
 
+/**
+ * Generate a hybrid X25519 + ML-KEM-768 keypair (post-quantum). Seals to its public key are
+ * `v: 2`; its private key also opens the `v: 1` and legacy seals made to its X25519 half.
+ */
+export async function generateHybridKeypair(): Promise<SerializedKeypair> {
+  await ready();
+  const kp = core.generateHybridKeypair();
+  try {
+    return { publicKey: kp.publicKey, privateKey: kp.privateKey };
+  } finally {
+    kp.free();
+  }
+}
+
+/** True for a hybrid (post-quantum) public key, false for a classic X25519 one. */
+export async function isHybridPublicKey(publicKeyB64: string): Promise<boolean> {
+  await ready();
+  return core.isHybridPublicKey(publicKeyB64);
+}
+
 export type SealedEnvelope = Envelope & { epk: string };
 
 /** Anonymous seal: encrypt to a recipient public key with a fresh ephemeral key (ECIES). */

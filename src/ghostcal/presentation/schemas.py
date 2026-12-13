@@ -101,7 +101,7 @@ class ZkKeyMaterialIn(BaseModel):
     password- or recovery-derived key ever reaches it.
     """
 
-    public_key: str = Field(min_length=1, max_length=512)
+    public_key: str = Field(min_length=1, max_length=2048)
     wrapped_private_key: str = Field(min_length=1, max_length=2048)
     wrap_salt: str = Field(min_length=1, max_length=512)
     recovery_wrapped_private_key: str = Field(min_length=1, max_length=2048)
@@ -147,7 +147,7 @@ class RotateKeyIn(BaseModel):
     current member provided for, and nobody else slipped in.
     """
 
-    public_key: str = Field(min_length=1, max_length=512)
+    public_key: str = Field(min_length=1, max_length=2048)
     member_keys: list[SealedMemberKeyIn] = Field(min_length=1, max_length=500)
 
 
@@ -317,7 +317,7 @@ class UserKeypairIn(BaseModel):
     already wrapped under a key derived from the user's password, which never reaches us.
     """
 
-    public_key: str = Field(min_length=1, max_length=512)
+    public_key: str = Field(min_length=1, max_length=2048)
     wrapped_private_key: str = Field(min_length=1, max_length=2048)
     wrap_salt: str = Field(min_length=1, max_length=512)
 
@@ -330,7 +330,7 @@ class UserKeypairRewrapIn(BaseModel):
     stored, and the write is refused rather than applied to whatever is there.
     """
 
-    public_key: str = Field(min_length=1, max_length=512)
+    public_key: str = Field(min_length=1, max_length=2048)
     wrapped_private_key: str = Field(min_length=1, max_length=2048)
     wrap_salt: str = Field(min_length=1, max_length=512)
 
@@ -963,7 +963,7 @@ class LinkCreateIn(BaseModel):
     browsers do not transmit.
     """
 
-    public_key: str = Field(min_length=1, max_length=512)
+    public_key: str = Field(min_length=1, max_length=2048)
     name: str = Field(default="", max_length=200)
 
 
