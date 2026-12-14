@@ -32,11 +32,17 @@ def normaliser(serie: str) -> str:
 
 
 def certificat(serie: str) -> str:
-    lus = appel("GET", "/certificates?filter[certificateType]=DEVELOPER_ID_APPLICATION&limit=200")
+    # Les certificats Developer ID récents (intermédiaire G2, depuis 2022) ont le type
+    # DEVELOPER_ID_APPLICATION_G2 : on les prend tous, et c'est le numéro de série qui choisit.
+    lus = appel("GET", "/certificates?limit=200")
+    vus = []
     for c in lus["data"]:
-        if normaliser(c["attributes"].get("serialNumber", "")) == normaliser(serie):
+        a = c["attributes"]
+        vus.append(f"{a.get('certificateType')} {a.get('serialNumber')}")
+        if normaliser(a.get("serialNumber", "")) == normaliser(serie):
             return c["id"]
-    sys.exit(f"aucun certificat Developer ID Application de numéro {serie} dans le compte")
+    print("certificats du compte :\n  " + "\n  ".join(vus), file=sys.stderr)
+    sys.exit(f"aucun certificat de numéro {serie} dans le compte")
 
 
 def identifiant_appli() -> str:
