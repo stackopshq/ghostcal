@@ -209,6 +209,11 @@ struct Bureau: Sendable {
         site.appendingPathComponent(t.slugDOrganisation).appendingPathComponent(t.slug)
     }
 
+    /// La page de réservation : tous les types ouverts de l'organisation, au choix de qui réserve.
+    static func lienDeLaPage(slugDOrganisation: String, site: URL) -> URL {
+        site.appendingPathComponent(slugDOrganisation)
+    }
+
     // MARK: - Horaires
 
     func horaires() async throws -> [Horaire] {

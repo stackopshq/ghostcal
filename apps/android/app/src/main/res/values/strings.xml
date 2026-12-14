@@ -200,6 +200,8 @@
     <string name="options">Options</string>
     <string name="ouvert">Ouvert</string>
     <string name="partager">Partager</string>
+    <string name="partager_ma_page_de_reservation">Partager ma page de réservation</string>
+    <string name="message_de_reservation">Réservez un créneau avec moi : %1$s</string>
     <string name="partager_le_lien">Partager le lien</string>
     <string name="partager_le_lien_d_invitation">Partager le lien d\'invitation</string>
     <string name="passees">Passées</string>

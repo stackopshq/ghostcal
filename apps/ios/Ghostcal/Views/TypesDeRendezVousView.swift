@@ -9,6 +9,25 @@ struct TypesDeRendezVousView: View {
 
     var body: some View {
         List {
+            // Tous les types d'une organisation portent le même slug : le premier suffit.
+            if let site = session.site, let premier = types?.first {
+                let page = Bureau.lienDeLaPage(slugDOrganisation: premier.slugDOrganisation, site: site)
+                Section {
+                    // La feuille de partage du système propose mail, Messages, WhatsApp et le reste.
+                    ShareLink(item: page, subject: Text("Prendre rendez-vous"),
+                              message: Text("Réservez un créneau avec moi :")) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Partager ma page de réservation")
+                                Text(page.absoluteString).font(.caption).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                    }
+                }
+                .lignesSurMateriau()
+            }
             ForEach(types ?? []) { t in
                 HStack {
                     Button { edition = .modifier(t.id) } label: {
@@ -21,15 +40,15 @@ struct TypesDeRendezVousView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    Toggle("Actif", isOn: actif(t)).labelsHidden()
-                }
-                .swipeActions(edge: .leading) {
-                    if let site = session.site {
-                        ShareLink(item: Bureau.lienPublic(t, site: site)) {
-                            Label("Partager", systemImage: "square.and.arrow.up")
+                    if let site = session.site, t.actif {
+                        ShareLink(item: Bureau.lienPublic(t, site: site), subject: Text(t.titre),
+                                  message: Text("Réservez un créneau avec moi :")) {
+                            Label("Partager", systemImage: "square.and.arrow.up").labelStyle(.iconOnly)
                         }
-                        .tint(Palette.accent)
+                        // Sans style sans bordure, toute la ligne déclencherait le partage.
+                        .buttonStyle(.borderless)
                     }
+                    Toggle("Actif", isOn: actif(t)).labelsHidden()
                 }
             }
             .lignesSurMateriau()
