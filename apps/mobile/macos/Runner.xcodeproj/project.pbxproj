@@ -785,7 +785,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PROVISIONING_PROFILE_SPECIFIER = "";
+				PROVISIONING_PROFILE_SPECIFIER = "$(GHOSTCAL_PROFIL_DEVID)";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

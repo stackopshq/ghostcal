@@ -71,19 +71,47 @@ flutter pub get >/dev/null
 # --config-only : flutter écrit la configuration (Flutter-Generated.xcconfig,
 # version, Pods) sans construire ni signer.
 flutter build macos --release --config-only
-# L'archive est signée ad hoc (« - »), sans profil. Le projet signe sa Release en
-# « Apple Development », dont le Mac de CI n'a pas la clé privée (seul le Developer
-# ID est importé) : l'archive échouait en « no identity found ». C'est l'exportation,
-# juste après, qui re-signe tout en Developer ID et obtient le profil Developer ID
-# qu'exige keychain-access-groups, par la clé d'API.
+# Signée en Developer ID dès l'archive, avec le profil Developer ID : le droit
+# keychain-access-groups en exige un, même pour une signature ad hoc, et la Release
+# du projet signe en Apple Development, dont le Mac de CI n'a pas la clé. Le profil
+# est trouvé, ou créé, dans le compte par la clé d'API (tools/macos/profil_devid.py),
+# lié au certificat importé plus haut et à lui seul.
+SERIE="$(security find-certificate -c "$IDENTITE" -p "$TROUSSEAU" | openssl x509 -noout -serial)"
+PROFIL_FICHIER="$(mktemp -d)/ghostcal-devid.provisionprofile"
+IFS=$'\t' read -r PROFIL_NOM PROFIL_UUID < <(python3 "$PRODUIT/tools/macos/profil_devid.py" "$SERIE" "$PROFIL_FICHIER")
+[ -n "$PROFIL_UUID" ] || { echo "pas de profil Developer ID" >&2; exit 1; }
+for dossier in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+  "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+  mkdir -p "$dossier"
+  cp "$PROFIL_FICHIER" "$dossier/$PROFIL_UUID.provisionprofile"
+done
+echo "profil : $PROFIL_NOM ($PROFIL_UUID)"
+# PROVISIONING_PROFILE_SPECIFIER n'est pas passé ici : il s'appliquerait aussi aux
+# cadriciels (Sparkle), qui refusent un profil. La cible Runner le lit dans
+# GHOSTCAL_PROFIL_DEVID (project.pbxproj, Release), vide hors CI.
 xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
   -destination 'generic/platform=macOS' -archivePath build/macos-ci/GhostCal.xcarchive \
-  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= \
-  DEVELOPMENT_TEAM="$EQUIPE" archive -quiet
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
+  DEVELOPMENT_TEAM="$EQUIPE" GHOSTCAL_PROFIL_DEVID="$PROFIL_NOM" \
+  OTHER_CODE_SIGN_FLAGS="--keychain $TROUSSEAU" archive -quiet
+# L'exportation re-signe avec le même certificat et le même profil, nommés.
+cat >build/macos-ci/ExportOptions.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key><string>developer-id</string>
+	<key>teamID</key><string>$EQUIPE</string>
+	<key>signingStyle</key><string>manual</string>
+	<key>signingCertificate</key><string>Developer ID Application</string>
+	<key>provisioningProfiles</key>
+	<dict><key>ch.stackops.ghostcal</key><string>$PROFIL_NOM</string></dict>
+	<key>destination</key><string>export</string>
+</dict>
+</plist>
+PLIST
 xcodebuild -exportArchive -archivePath build/macos-ci/GhostCal.xcarchive \
-  -exportOptionsPlist macos/ExportOptions.plist -exportPath build/macos-ci/export \
-  -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
-  -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+  -exportOptionsPlist build/macos-ci/ExportOptions.plist -exportPath build/macos-ci/export
 APP=build/macos-ci/export/GhostCal.app
 if codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - - | grep -q get-task-allow; then
   echo "le paquet porte get-task-allow : la notarisation le refuserait" >&2; exit 1
