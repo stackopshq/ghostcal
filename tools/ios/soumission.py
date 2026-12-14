@@ -36,20 +36,14 @@ MODIFIABLES = {
 }
 NOUVEAUTES = {
     "fr-FR": (
-        "GhostCal est réécrit en natif pour iPhone et iPad.\n"
-        "- Agenda en jour, semaine, mois, année et liste\n"
-        "- Tâches, réunions, sondages, types de rendez-vous et disponibilités\n"
-        "- Widgets d'écran d'accueil, titres masqués par défaut\n"
-        "- Jusqu'à trois rappels par événement\n"
-        "- Chiffrement post-quantique (X25519 + ML-KEM-768) pour les nouvelles clés"
+        "Nouveau : « Partager ma page de réservation » en tête des types de rendez-vous, "
+        "pour envoyer votre lien par mail, Messages, WhatsApp ou autre.\n"
+        "- Chaque type ouvert a son bouton de partage, avec une phrase prête à l'emploi"
     ),
     "en-US": (
-        "GhostCal is rewritten natively for iPhone and iPad.\n"
-        "- Day, week, month, year and list views\n"
-        "- Tasks, meetings, polls, booking types and availability\n"
-        "- Home screen widgets, titles hidden by default\n"
-        "- Up to three reminders per event\n"
-        "- Post-quantum encryption (X25519 + ML-KEM-768) for new keys"
+        'New: "Share my booking page" at the top of booking types, to send your link '
+        "by email, Messages, WhatsApp or anything else.\n"
+        "- Each open booking type has its own share button, with a ready-made sentence"
     ),
 }
 
