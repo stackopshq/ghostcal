@@ -28,7 +28,7 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     # Au-dessus de la dernière version Flutter publiée (1.8.3, build 15) : même
     # identifiant, donc l'App Store exige un numéro plus grand.
-    MARKETING_VERSION: "2.0.0"
+    MARKETING_VERSION: "2.0.1"
     CURRENT_PROJECT_VERSION: "16"
     TARGETED_DEVICE_FAMILY: "1,2"
 
