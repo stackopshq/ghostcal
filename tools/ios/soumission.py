@@ -11,8 +11,10 @@ recopie.
     tools/ios/soumission.py 17       # le build 17
 
 WHATS_NEW_FR / WHATS_NEW_EN remplacent les textes par défaut. SOUMETTRE=non prépare tout
-sans envoyer. CAPTURES=<dossier> (la sortie de captures-stores.sh : iphone|ipad/fr|en/*.jpg)
-remplace les captures de chaque langue. Clé : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (asc-key.sh).
+sans envoyer. RETIRER=oui retire d'abord de la revue la version en attente, pour la
+renvoyer avec le nouveau build. CAPTURES=<dossier> (la sortie de captures-stores.sh :
+iphone|ipad/fr|en/*.jpg) remplace les captures de chaque langue.
+Clé : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (asc-key.sh).
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -136,6 +139,43 @@ def version_du_projet() -> str:
     return m.group(1)
 
 
+EN_REVUE = {"WAITING_FOR_REVIEW", "IN_REVIEW"}
+
+
+def retirer_de_la_revue(app: str, vid: str, version: str) -> dict:
+    """Retire la version de la revue (RETIRER=oui) pour la renvoyer avec un autre build.
+
+    Apple ne remplace pas le build d'une version en attente : il faut annuler la
+    soumission, attendre que la version repasse en DEVELOPER_REJECTED, puis
+    soumettre à nouveau. La version reprend sa place en fin de file.
+    """
+    soumises = appel(
+        "GET",
+        f"/reviewSubmissions?filter[app]={app}&filter[platform]=IOS"
+        "&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW",
+    )["data"]
+    for sub in soumises:
+        appel(
+            "PATCH",
+            f"/reviewSubmissions/{sub['id']}",
+            {
+                "data": {
+                    "type": "reviewSubmissions",
+                    "id": sub["id"],
+                    "attributes": {"canceled": True},
+                }
+            },
+        )
+        print(f"== soumission {sub['id']} annulée : {version} retirée de la revue")
+    for _ in range(60):
+        v = appel("GET", f"/appStoreVersions/{vid}")["data"]
+        if v["attributes"].get("appStoreState") in MODIFIABLES:
+            print(f"   {version} : {v['attributes']['appStoreState']}")
+            return v
+        time.sleep(10)
+    raise SystemExit(f"{version} n'est pas sortie de la revue après 10 minutes")
+
+
 def main(numero: str | None) -> None:
     for nom in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_PATH"):
         if not os.environ.get(nom):
@@ -160,6 +200,12 @@ def main(numero: str | None) -> None:
         etat = a.get("appStoreState") or a.get("appVersionState")
         print(f"   version {a['versionString']} : {etat}")
     meme = [v for v in versions if v["attributes"]["versionString"] == version]
+    if (
+        meme
+        and meme[0]["attributes"].get("appStoreState") in EN_REVUE
+        and os.environ.get("RETIRER") == "oui"
+    ):
+        meme[0] = retirer_de_la_revue(app, meme[0]["id"], version)
     ouverte = [v for v in versions if (v["attributes"].get("appStoreState") in MODIFIABLES)]
     if meme and meme[0]["attributes"].get("appStoreState") not in MODIFIABLES:
         raise SystemExit(
