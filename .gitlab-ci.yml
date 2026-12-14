@@ -678,9 +678,17 @@ release-github:
 macos-dmg:
   extends: .mac-flutter
   stage: publish
-  needs: [release-github]
+  needs:
+    - job: release-github
+      optional: true
   rules:
     - if: $CI_COMMIT_TAG =~ /^mobile-v/
+    # Essai à la main (Run pipeline sur main) : construit, signe et notarise,
+    # l'image reste en artefact, rien n'est publié. Pour corriger la chaîne sans
+    # poser une étiquette par tentative.
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
   timeout: 90m
   variables:
     GITHUB_REPO: stackopshq/ghostcal
@@ -688,6 +696,10 @@ macos-dmg:
     - tools/macos/construire-dmg.sh
     - |
       set -eu
+      if [ -z "${CI_COMMIT_TAG:-}" ]; then
+        echo "essai sur $CI_COMMIT_BRANCH : image en artefact, rien de publié"
+        exit 0
+      fi
       [ -n "${GITHUB_RELEASE_TOKEN:-}" ] || { echo "GITHUB_RELEASE_TOKEN manque : l'image reste en artefact."; exit 1; }
       umask 077
       entetes="$(mktemp)"
