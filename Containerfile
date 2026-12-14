@@ -12,7 +12,7 @@
 # (for the Rocky base, take the index digest, so arm64 builds stay possible).
 
 ARG ROCKY_IMAGE=docker.io/rockylinux/rockylinux:10.2.20260525.0-minimal@sha256:bc5c1e7a2ec7f4bcef1e51c7f0ebb2d43f05409e0108cdd34f693921d0604360
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027
 ARG PYTHON_VERSION=3.14.9
 
 FROM ${UV_IMAGE} AS uv
