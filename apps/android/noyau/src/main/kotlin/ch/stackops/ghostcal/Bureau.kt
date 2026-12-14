@@ -227,8 +227,8 @@ class Bureau(val api: ClientApi, val coffre: Coffre) {
         fun lienDuSondage(s: DetailDeSondage, site: String) = "$site/poll/${s.slug}"
         fun lienPublic(t: TypeDeRendezVous, site: String) = "$site/${t.slugDOrganisation}/${t.slug}"
 
-        /** La page de réservation : tous les types ouverts de l'organisation, au choix de qui réserve. */
-        fun lienDeLaPage(slugDOrganisation: String, site: String) = "$site/$slugDOrganisation"
+        /** La page de réservation personnelle : les seuls types ouverts de la personne, /u/{identifiant}. */
+        fun lienDeLaPage(identifiant: String, site: String) = "$site/u/$identifiant"
 
         fun base64UrlSansRemplissage(o: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(o)
 
@@ -330,6 +330,9 @@ class Bureau(val api: ClientApi, val coffre: Coffre) {
     suspend fun supprimerLeSondage(id: String) = api.envoyerSansReponse("DELETE", "v1/me/polls/$id")
 
     // ─── Types de rendez-vous ────────────────────────────────────────────────
+    /** L'identifiant de la page de réservation personnelle ; null sur un serveur qui ne la connaît pas. */
+    suspend fun identifiantDeReservation(): String? = api.obtenir("v1/auth/me")["booking_handle"].texte
+
     suspend fun typesDeRendezVous() =
         api.obtenir("v1/me/event-types").objets.map(TypeDeRendezVous::depuis).sortedBy { it.titre.lowercase() }
 

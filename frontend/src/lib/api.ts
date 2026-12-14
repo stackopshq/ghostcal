@@ -149,6 +149,25 @@ export function getBookingPage(org: string): Promise<BookingPage> {
   return request<BookingPage>(`/v1/orgs/${org}/event-types`);
 }
 
+// One person's open booking types, in all their organizations: the page at /u/{handle}.
+export type PersonalEventType = {
+  organization_slug: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  duration_min: number;
+  location_type: string;
+};
+
+export type PersonalPage = {
+  name: string;
+  event_types: PersonalEventType[];
+};
+
+export function getPersonalPage(handle: string): Promise<PersonalPage> {
+  return request<PersonalPage>(`/v1/users/${encodeURIComponent(handle)}/event-types`);
+}
+
 export function getEventType(org: string, event: string): Promise<EventType> {
   return request<EventType>(`/v1/orgs/${org}/event-types/${event}`);
 }

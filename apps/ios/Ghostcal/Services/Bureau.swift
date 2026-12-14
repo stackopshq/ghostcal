@@ -209,9 +209,14 @@ struct Bureau: Sendable {
         site.appendingPathComponent(t.slugDOrganisation).appendingPathComponent(t.slug)
     }
 
-    /// La page de réservation : tous les types ouverts de l'organisation, au choix de qui réserve.
-    static func lienDeLaPage(slugDOrganisation: String, site: URL) -> URL {
-        site.appendingPathComponent(slugDOrganisation)
+    /// La page de réservation personnelle : les seuls types ouverts de la personne, /u/{identifiant}.
+    static func lienDeLaPage(identifiant: String, site: URL) -> URL {
+        site.appendingPathComponent("u").appendingPathComponent(identifiant)
+    }
+
+    /// L'identifiant de la page de réservation personnelle ; nil sur un serveur qui ne la connaît pas.
+    func identifiantDeReservation() async throws -> String? {
+        try await api.obtenir("v1/auth/me")["booking_handle"]?.texte
     }
 
     // MARK: - Horaires

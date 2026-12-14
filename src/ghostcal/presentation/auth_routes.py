@@ -46,6 +46,7 @@ from ghostcal.config import get_settings
 from ghostcal.infrastructure.db.administration_repository import SqlAdministrationRepository
 from ghostcal.infrastructure.db.audit_repository import SqlAuditSink
 from ghostcal.infrastructure.db.auth_repository import SqlAuthRepository
+from ghostcal.infrastructure.db.personal_page import ensure_booking_handle
 from ghostcal.infrastructure.db.session import db_session
 from ghostcal.infrastructure.db.two_factor_repository import SqlTwoFactorRepository
 from ghostcal.infrastructure.email import build_email_sender
@@ -630,9 +631,11 @@ async def me(user: CurrentUser) -> UserOut:
     # email address alone — it has no password, and offering the field would be nonsense.
     async with db_session() as session:
         record = await SqlAuthRepository(session).get_by_id(user.id)
+        handle = await ensure_booking_handle(session, user.id) if record is not None else None
     if record is None:
         raise HTTPException(status_code=404, detail="unknown user")
     return UserOut(
+        booking_handle=handle,
         id=record.id,
         email=record.email,
         name=record.name,

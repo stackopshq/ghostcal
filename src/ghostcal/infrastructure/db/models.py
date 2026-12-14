@@ -120,6 +120,9 @@ class User(TimestampMixin, Base):
     id: Mapped[uuid.UUID] = _pk()
     email: Mapped[str] = mapped_column(String(320), unique=True)
     name: Mapped[str] = mapped_column(String(200))
+    # L'identifiant public de la page de réservation personnelle, /u/{booking_handle}.
+    # Attribué à la première lecture de /v1/auth/me (personal_page.ensure_booking_handle).
+    booking_handle: Mapped[str | None] = mapped_column(String(100), unique=True)
     avatar_url: Mapped[str | None] = mapped_column(String(2048))
     # L'avatar vit en base et non sur disque : l'application n'a aucun volume monté, et une
     # image sur le disque du conteneur disparaîtrait au premier redéploiement. Les trois

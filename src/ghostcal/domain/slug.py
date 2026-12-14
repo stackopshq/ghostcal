@@ -22,3 +22,19 @@ def slugify(title: str, *, max_length: int, fallback: str) -> str:
     base = "".join(c if c.isalnum() else "-" for c in ascii_title)
     base = "-".join(filter(None, base.split("-")))[:max_length].strip("-") or fallback
     return f"{base}-{secrets.token_hex(3)}"
+
+
+def handle_base(name: str, *, max_length: int = 60) -> str:
+    """The readable part of a personal page address: ``"Clara Allioli"`` -> ``clara-allioli``.
+
+    Same transliteration as :func:`slugify`, without the random suffix: the first
+    holder of a name gets it bare, a later one gets :func:`slugify`'s suffix.
+    """
+    ascii_name = (
+        unicodedata.normalize("NFKD", name.replace("ß", "ss"))
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .lower()
+    )
+    base = "".join(c if c.isalnum() else "-" for c in ascii_name)
+    return "-".join(filter(None, base.split("-")))[:max_length].strip("-") or "agenda"
