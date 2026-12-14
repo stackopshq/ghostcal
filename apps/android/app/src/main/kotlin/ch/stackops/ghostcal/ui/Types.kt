@@ -24,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -100,8 +101,22 @@ fun EcranDesTypes(m: Modele, annoncer: (String) -> Unit, retour: () -> Unit) {
         floatingActionButton = { FloatingActionButton({ nouveau = true }) { Icon(Icons.Filled.Add, stringResource(R.string.nouveau_type)) } },
     ) { marges ->
         val types = charge.valeur.orEmpty()
+        // Tous les types d'une organisation portent le même slug : le premier suffit.
+        val page = m.site?.let { site -> types.firstOrNull()?.let { Bureau.lienDeLaPage(it.slugDOrganisation, site) } }
         PullToRefreshBox(charge.enCours && charge.valeur != null, { charge.recharger() }, Modifier.fillMaxSize().padding(marges)) {
             LazyColumn(Modifier.fillMaxSize()) {
+                if (page != null) {
+                    item(key = "page") {
+                        // Le partage du système propose mail, SMS, WhatsApp et le reste.
+                        ListItem(
+                            modifier = Modifier.clickable { partager(c, c.getString(R.string.message_de_reservation, page)) },
+                            leadingContent = { Icon(Icons.Filled.Share, null) },
+                            headlineContent = { Text(stringResource(R.string.partager_ma_page_de_reservation)) },
+                            supportingContent = { Text(page) },
+                        )
+                        HorizontalDivider()
+                    }
+                }
                 items(types, key = { it.id }) { t ->
                     ListItem(
                         modifier = Modifier.clickable { edition = t.id },
@@ -111,7 +126,7 @@ fun EcranDesTypes(m: Modele, annoncer: (String) -> Unit, retour: () -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val site = m.site
                                 if (site != null && t.actif) {
-                                    IconButton({ partager(c, Bureau.lienPublic(t, site)) }) { Icon(Icons.Filled.Share, stringResource(R.string.partager)) }
+                                    IconButton({ partager(c, c.getString(R.string.message_de_reservation, Bureau.lienPublic(t, site))) }) { Icon(Icons.Filled.Share, stringResource(R.string.partager)) }
                                 }
                                 Switch(t.actif, { actif ->
                                     portee.launch {

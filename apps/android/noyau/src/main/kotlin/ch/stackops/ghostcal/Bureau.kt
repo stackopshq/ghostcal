@@ -227,6 +227,9 @@ class Bureau(val api: ClientApi, val coffre: Coffre) {
         fun lienDuSondage(s: DetailDeSondage, site: String) = "$site/poll/${s.slug}"
         fun lienPublic(t: TypeDeRendezVous, site: String) = "$site/${t.slugDOrganisation}/${t.slug}"
 
+        /** La page de réservation : tous les types ouverts de l'organisation, au choix de qui réserve. */
+        fun lienDeLaPage(slugDOrganisation: String, site: String) = "$site/$slugDOrganisation"
+
         fun base64UrlSansRemplissage(o: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(o)
 
         private val enLectureSeule = listOf("id", "organization_id", "organization_slug", "slug")

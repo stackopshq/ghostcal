@@ -198,6 +198,8 @@
     <string name="options">Options</string>
     <string name="ouvert">Open</string>
     <string name="partager">Share</string>
+    <string name="partager_ma_page_de_reservation">Share my booking page</string>
+    <string name="message_de_reservation">Book a time with me: %1$s</string>
     <string name="partager_le_lien">Share link</string>
     <string name="partager_le_lien_d_invitation">Share invitation link</string>
     <string name="passees">Past</string>

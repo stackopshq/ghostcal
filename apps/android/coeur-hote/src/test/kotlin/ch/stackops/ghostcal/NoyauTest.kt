@@ -284,6 +284,7 @@ class BureauTest {
         org.junit.Assert.assertEquals("https://cal.exemple.ch:8443", Bureau.racine(java.net.URI("https://cal.exemple.ch:8443/api/")))
         org.junit.Assert.assertEquals("https://cal.exemple.ch", Bureau.racine(java.net.URI("https://cal.exemple.ch/api")))
         org.junit.Assert.assertEquals("_-8", Bureau.base64UrlSansRemplissage(byteArrayOf(-1, -17)))
+        org.junit.Assert.assertEquals("https://cal.exemple.ch/stackops", Bureau.lienDeLaPage("stackops", "https://cal.exemple.ch"))
     }
 
     @org.junit.Test
