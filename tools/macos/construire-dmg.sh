@@ -68,7 +68,11 @@ notariser() {
 cd "$MOBILE"
 rm -rf build/macos-ci build/dmg
 flutter pub get >/dev/null
-flutter build macos --release
+# --config-only : flutter écrit la configuration (Flutter-Generated.xcconfig,
+# version, Pods) sans construire. Une construction complète signerait avec un
+# profil de développement que le Mac de CI n'a pas, sans -allowProvisioningUpdates :
+# xcodebuild archive, juste après, construit et signe avec la clé d'API.
+flutter build macos --release --config-only
 xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
   -destination 'generic/platform=macOS' -archivePath build/macos-ci/GhostCal.xcarchive \
   -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
