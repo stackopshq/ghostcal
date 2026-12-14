@@ -18,7 +18,7 @@ from __future__ import annotations
 import base64
 import pathlib
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ios"))
 from testflight import BUNDLE, appel
@@ -67,7 +67,8 @@ def profil_actif(appli: str, cert: str) -> dict | None:
 
 
 def creer(appli: str, cert: str) -> dict:
-    nom = f"{PREFIXE} {datetime.now(UTC):%Y%m%d}"
+    # timezone.utc et non UTC : le Python du Mac de CI est celui de Xcode, en 3.9.
+    nom = f"{PREFIXE} {datetime.now(timezone.utc):%Y%m%d}"  # noqa: UP017
     corps = {
         "data": {
             "type": "profiles",
