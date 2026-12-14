@@ -4,14 +4,15 @@ import SwiftUI
 struct TypesDeRendezVousView: View {
     @EnvironmentObject private var session: Session
     @State private var types: [TypeDeRendezVous]?
+    @State private var identifiant: String?
     @State private var erreur: Error?
     @State private var edition: EditionDeType?
 
     var body: some View {
         List {
-            // Tous les types d'une organisation portent le même slug : le premier suffit.
-            if let site = session.site, let premier = types?.first {
-                let page = Bureau.lienDeLaPage(slugDOrganisation: premier.slugDOrganisation, site: site)
+            // La page personnelle : les seuls types de la personne, pas ceux de son organisation.
+            if let site = session.site, let identifiant {
+                let page = Bureau.lienDeLaPage(identifiant: identifiant, site: site)
                 Section {
                     // La feuille de partage du système propose mail, Messages, WhatsApp et le reste.
                     ShareLink(item: page, subject: Text("Prendre rendez-vous"),
@@ -100,6 +101,7 @@ struct TypesDeRendezVousView: View {
         do {
             types = try await bureau.typesDeRendezVous()
             erreur = nil
+            identifiant = try? await bureau.identifiantDeReservation()
         } catch {
             if !(error is CancellationError) { erreur = error }
         }

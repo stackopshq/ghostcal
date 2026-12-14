@@ -92,6 +92,7 @@ fun EcranDesTypes(m: Modele, annoncer: (String) -> Unit, retour: () -> Unit) {
     val c = LocalContext.current
     val portee = rememberCoroutineScope()
     val charge = rememberCharge(m.organisation) { m.bureau?.typesDeRendezVous().orEmpty() }
+    val identifiant = rememberCharge(m.organisation) { runCatching { m.bureau?.identifiantDeReservation() }.getOrNull() }
     var edition by remember { mutableStateOf<String?>(null) }
     var nouveau by remember { mutableStateOf(false) }
     BackHandler(onBack = retour)
@@ -101,8 +102,8 @@ fun EcranDesTypes(m: Modele, annoncer: (String) -> Unit, retour: () -> Unit) {
         floatingActionButton = { FloatingActionButton({ nouveau = true }) { Icon(Icons.Filled.Add, stringResource(R.string.nouveau_type)) } },
     ) { marges ->
         val types = charge.valeur.orEmpty()
-        // Tous les types d'une organisation portent le même slug : le premier suffit.
-        val page = m.site?.let { site -> types.firstOrNull()?.let { Bureau.lienDeLaPage(it.slugDOrganisation, site) } }
+        // La page personnelle : les seuls types de la personne, pas ceux de son organisation.
+        val page = m.site?.let { site -> identifiant.valeur?.let { Bureau.lienDeLaPage(it, site) } }
         PullToRefreshBox(charge.enCours && charge.valeur != null, { charge.recharger() }, Modifier.fillMaxSize().padding(marges)) {
             LazyColumn(Modifier.fillMaxSize()) {
                 if (page != null) {

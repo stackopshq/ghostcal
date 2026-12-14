@@ -252,6 +252,8 @@ class UserOut(BaseModel):
     # Listed in GHOSTCAL_ADMIN_EMAILS: the client shows the Administration entry. Only that; every
     # /v1/admin route checks again.
     is_instance_admin: bool = False
+    # The personal booking page is /u/{booking_handle}: the link the apps share.
+    booking_handle: str | None = None
 
 
 class AdminAccountOut(BaseModel):
@@ -764,6 +766,24 @@ class PublicEventTypeOut(BaseModel):
 class BookingPageOut(BaseModel):
     organization_name: str
     event_types: list[PublicEventTypeOut]
+
+
+class PersonalEventTypeOut(BaseModel):
+    """One open booking type on a personal page; booked at /{organization_slug}/{slug}."""
+
+    organization_slug: str
+    slug: str
+    title: str
+    description: str | None
+    duration_min: int
+    location_type: str
+
+
+class PersonalPageOut(BaseModel):
+    """/u/{handle}: one person's open booking types, in all their organizations."""
+
+    name: str
+    event_types: list[PersonalEventTypeOut]
 
 
 class SlotOut(BaseModel):
