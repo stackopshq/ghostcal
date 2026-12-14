@@ -116,9 +116,15 @@ APP=build/macos-ci/export/GhostCal.app
 if codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - - | grep -q get-task-allow; then
   echo "le paquet porte get-task-allow : la notarisation le refuserait" >&2; exit 1
 fi
-codesign -dvvv "$APP" 2>&1 | grep -q "Authority=Developer ID Application: .*($EQUIPE)" \
-  || { echo "le paquet n'est pas signé en Developer ID de l'équipe $EQUIPE" >&2; exit 1; }
-codesign -dvvv "$APP" 2>&1 | grep -q "flags=.*runtime" || { echo "pas de runtime durci" >&2; exit 1; }
+# Lu une fois dans une variable : sous pipefail, « codesign | grep -q » échoue quand grep
+# s'arrête au premier résultat et que codesign écrit encore (SIGPIPE).
+SIGNATURE="$(codesign -dvvv "$APP" 2>&1)"
+grep -q "Authority=Developer ID Application: .*($EQUIPE)" <<<"$SIGNATURE" || {
+  echo "le paquet n'est pas signé en Developer ID de l'équipe $EQUIPE :" >&2
+  grep -E "^(Authority|TeamIdentifier|Identifier)=" <<<"$SIGNATURE" >&2 || true
+  exit 1
+}
+grep -q "flags=.*runtime" <<<"$SIGNATURE" || { echo "pas de runtime durci" >&2; exit 1; }
 
 # ─── 6, dans le bon ordre · l'application seule, notarisée puis agrafée ───
 ditto -c -k --keepParent "$APP" build/macos-ci/GhostCal-app.zip
