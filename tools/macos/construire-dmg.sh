@@ -69,15 +69,17 @@ cd "$MOBILE"
 rm -rf build/macos-ci build/dmg
 flutter pub get >/dev/null
 # --config-only : flutter écrit la configuration (Flutter-Generated.xcconfig,
-# version, Pods) sans construire. Une construction complète signerait avec un
-# profil de développement que le Mac de CI n'a pas, sans -allowProvisioningUpdates :
-# xcodebuild archive, juste après, construit et signe avec la clé d'API.
+# version, Pods) sans construire ni signer.
 flutter build macos --release --config-only
+# L'archive est signée ad hoc (« - »), sans profil. Le projet signe sa Release en
+# « Apple Development », dont le Mac de CI n'a pas la clé privée (seul le Developer
+# ID est importé) : l'archive échouait en « no identity found ». C'est l'exportation,
+# juste après, qui re-signe tout en Developer ID et obtient le profil Developer ID
+# qu'exige keychain-access-groups, par la clé d'API.
 xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
   -destination 'generic/platform=macOS' -archivePath build/macos-ci/GhostCal.xcarchive \
-  -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
-  -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-  OTHER_CODE_SIGN_FLAGS="--keychain $TROUSSEAU" archive -quiet
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= \
+  DEVELOPMENT_TEAM="$EQUIPE" archive -quiet
 xcodebuild -exportArchive -archivePath build/macos-ci/GhostCal.xcarchive \
   -exportOptionsPlist macos/ExportOptions.plist -exportPath build/macos-ci/export \
   -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
