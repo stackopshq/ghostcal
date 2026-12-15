@@ -482,6 +482,10 @@ images:
       set -eu
       # main publishes sha-<short> and main; a server release tag publishes its version.
       case "${CI_COMMIT_TAG:-}" in
+        # `release` suit la dernière version stable (vX.Y.Z, sans suffixe) : c'est
+        # l'étiquette que `podman auto-update` surveille en production (ghostsuite-ops).
+        v[0-9]*.[0-9]*.[0-9]*-*) tags="sha-$SHORT $CI_COMMIT_TAG" ;;
+        v[0-9]*.[0-9]*.[0-9]*) tags="sha-$SHORT $CI_COMMIT_TAG release" ;;
         v[0-9]*) tags="sha-$SHORT $CI_COMMIT_TAG" ;;
         *)
           if [ "${CI_COMMIT_BRANCH:-}" != "$CI_DEFAULT_BRANCH" ]; then
