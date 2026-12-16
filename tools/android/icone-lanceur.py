@@ -68,7 +68,8 @@ def fantome(hauteur: int) -> Image.Image:
 
 
 def centrer(toile: Image.Image, motif: Image.Image) -> Image.Image:
-    toile.alpha_composite(motif, ((toile.width - motif.width) // 2, (toile.height - motif.height) // 2))
+    position = ((toile.width - motif.width) // 2, (toile.height - motif.height) // 2)
+    toile.alpha_composite(motif, position)
     return toile
 
 
@@ -80,7 +81,8 @@ def main() -> None:
         dossier.mkdir(parents=True, exist_ok=True)
 
         cote = round(108 * facteur)
-        premier_plan = centrer(Image.new("RGBA", (cote, cote)), fantome(round(cote * PART_ADAPTATIVE)))
+        motif = fantome(round(cote * PART_ADAPTATIVE))
+        premier_plan = centrer(Image.new("RGBA", (cote, cote)), motif)
         premier_plan.save(dossier / "ic_launcher_foreground.png", optimize=True)
 
         cote = round(48 * facteur)
