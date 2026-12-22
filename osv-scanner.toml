@@ -1,0 +1,14 @@
+# Avis connus pour uv.lock, écartés avec leur raison et une date de réexamen.
+# Même règle que frontend/osv-scanner.toml : pas d'« ignore » sans échéance.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-31
+reason = """
+Pillow 13.0.0, division entière et modulo dans ImageMath (exception matérielle).
+GhostCal n'appelle jamais ImageMath : avatars.py ouvre, vérifie et
+redimensionne l'image, sans évaluer d'expression.
+
+Pourquoi pas corrigé : avis publié le 2026-12-22, aucune version corrigée.
+Réexamen à l'échéance, ou dès qu'une version de Pillow le corrige.
+"""

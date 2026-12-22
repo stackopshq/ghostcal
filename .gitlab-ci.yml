@@ -33,6 +33,10 @@ workflow:
     # No branch pipeline on top of an MR pipeline for the same commit.
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never
+    # Renovate pushes its branch before it opens the MR, so the rule above
+    # cannot see the MR yet: its branches only get the MR pipeline.
+    - if: $CI_COMMIT_BRANCH =~ /^renovate\//
+      when: never
     - if: $CI_COMMIT_BRANCH
 
 stages:
